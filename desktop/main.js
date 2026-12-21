@@ -184,7 +184,18 @@ ipcMain.handle('feedback:send', async (_e, { kind, text, withShot, withInfo }) =
   await shell.openExternal(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(MAIL)}&su=${encodeURIComponent(`[${String(kind).slice(0, 20)}] Drivers by Paker`)}&body=${encodeURIComponent(body)}`);
 });
 
-if (!app.requestSingleInstanceLock()) app.quit();
+// Bez administratora nie da się instalować sterowników: uruchamiamy się ponownie z pytaniem Windows o zgodę.
+function elevate() {
+  if (!WIN) return false;
+  const { execFileSync } = require('child_process'), sys = (...a) => path.join(process.env.SystemRoot, 'System32', ...a);
+  try { execFileSync(sys('fltmc.exe'), { windowsHide: true, stdio: 'ignore' }); return false; } catch { /* zwykłe uprawnienia */ }
+  try {
+    execFileSync(sys('WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-Command', 'Start-Process -FilePath $env:PAKER_EXE -Verb RunAs -ErrorAction Stop'], { windowsHide: true, stdio: 'ignore', env: { ...process.env, PAKER_EXE: process.execPath } });
+  } catch { dialog.showErrorBox('Drivers by Paker', app.getLocale().startsWith('pl') ? 'Program potrzebuje zgody administratora, aby czytać i instalować sterowniki.' : 'The program needs administrator permission to read and install drivers.'); }
+  return true;
+}
+if (elevate()) app.exit(0);
+else if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(createWindow);
