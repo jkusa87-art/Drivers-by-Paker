@@ -103,18 +103,22 @@ ipcMain.handle('check', job('read', async () => {
 }));
 
 // ───── Paczki do innego komputera: katalogi Dell, HP i Lenovo ─────
-let packs = null;
+let packs = null, missing = [];
 ipcMain.handle('catalog:search', job('read', async (query) => {
   const file = data('catalog', 'catalog.json');
   if (!packs) {
     let age = Infinity; try { age = Date.now() - fs.statSync(file).mtimeMs; } catch { /* jeszcze nie pobrano */ }
     if (WIN && age > 7 * 864e5) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      try { await run('catalog.ps1', { dir: path.dirname(file) }, undefined, { timeout: 300000 }); } catch (e) { if (age === Infinity) throw e; }
+      try {
+        missing = [].concat((await run('catalog.ps1', { dir: path.dirname(file) }, undefined, { timeout: 300000 })).failed || []);
+        // niepełny katalog odświeżamy przy następnym uruchomieniu, a nie za tydzień
+        if (missing.length) fs.utimesSync(file, new Date(0), new Date(0));
+      } catch (e) { if (age === Infinity) throw e; }
     }
     packs = WIN ? [].concat(JSON.parse(fs.readFileSync(file, 'utf8'))) : demo.packs;
   }
-  return catalog.search(packs, String(query).slice(0, 100));
+  return { ...catalog.search(packs, String(query).slice(0, 100)), missing };
 }));
 
 // ───── Paczka „Przed formatem” ─────

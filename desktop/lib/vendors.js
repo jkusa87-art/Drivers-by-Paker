@@ -13,7 +13,7 @@ const PC = [
   [/fujitsu/i, 'Fujitsu', 'https://support.ts.fujitsu.com/'],
   [/samsung/i, 'Samsung', 'https://www.samsung.com/support/'],
   [/huawei/i, 'Huawei', 'https://consumer.huawei.com/en/support/'],
-  [/microsoft/i, 'Microsoft Surface', 'https://support.microsoft.com/surface'],
+  [/microsoft/i, 'Microsoft', 'https://support.microsoft.com/surface'],
   [/razer/i, 'Razer', 'https://mysupport.razer.com/'],
   [/medion/i, 'Medion', 'https://www.medion.com/service/']
 ];
