@@ -1,0 +1,28 @@
+{
+  "name": "drivers-by-paker",
+  "productName": "Drivers by Paker",
+  "version": "0.2.0",
+  "description": "Sterowniki by Paker – znajdzie każdy sterownik",
+  "author": "jkusa87-art",
+  "license": "GPL-3.0",
+  "main": "main.js",
+  "homepage": "https://pakersoft.com/",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/test.js",
+    "dist:win": "electron-builder --win dir --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "io.github.jkusa87art.drivers",
+    "productName": "Drivers by Paker",
+    "files": ["main.js", "preload.js", "lib/**", "renderer/**", "build/icon.png"],
+    "asarUnpack": ["lib/ps/**"],
+    "win": { "target": "dir", "icon": "build/icon.ico", "signAndEditExecutable": false },
+    "afterPack": "build/win-resources.js"
+  }
+}

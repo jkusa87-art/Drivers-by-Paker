@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://pakersoft.com https://jkusa87-art.github.io; connect-src 'self' https://pakersoft.com https://jkusa87-art.github.io">
+  <title>Sterowniki by Paker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="paker-theme.css">
+  <script src="paker-theme.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img class="logo" src="frames/f0.png" alt="">
+      <div><h1 id="appName">Sterowniki by Paker</h1><p class="tag">Znajdzie każdy sterownik</p></div>
+    </div>
+    <div class="actions">
+      <select id="lang" aria-label="Language" data-notr></select>
+      <button id="btnFeedback">Prześlij uwagi</button>
+      <button id="btnSite">Strona programu</button>
+    </div>
+  </header>
+  <nav role="tablist">
+    <button role="tab" data-tab="drivers" aria-selected="true">Sterowniki</button>
+    <button role="tab" data-tab="pack" aria-selected="false">Przed formatem</button>
+    <button role="tab" data-tab="guard" aria-selected="false">Ochrona</button>
+    <button role="tab" data-tab="other" aria-selected="false">Inny komputer</button>
+    <button role="tab" data-tab="history" aria-selected="false">Historia</button>
+  </nav>
+  <main>
+    <section id="tab-drivers">
+      <div class="hero">
+        <div class="art" id="pcArt"></div>
+        <div class="who">
+          <h2 id="pcName" data-notr>…</h2>
+          <p class="note" id="pcInfo" data-notr></p>
+          <div class="links">
+            <button id="btnVendor" hidden></button>
+            <button id="btnSearchModel">Szukaj modelu w sieci</button>
+            <button id="btnSerial" hidden>Kopiuj numer seryjny</button>
+          </div>
+        </div>
+        <div class="cta">
+          <button id="btnGo" class="dark big" disabled>Znajdź sterowniki</button>
+          <p class="note" id="ctaNote"></p>
+        </div>
+      </div>
+      <div id="demo" class="hint" hidden>Tryb demo: dane przykładowe.</div>
+      <div id="status" role="status" hidden><progress id="bar" aria-label="Postęp"></progress><span id="statusText"></span></div>
+      <div id="error" class="err" role="alert" hidden></div>
+      <div id="list"></div>
+    </section>
+
+    <section id="tab-pack" hidden>
+      <div class="cols">
+        <div class="panel">
+          <h2>1. Zapisz sterowniki na pendrive</h2>
+          <p>Zrób to przed formatem. Program skopiuje sterowniki, które teraz działają, i doda plik, który wgra je z powrotem jednym kliknięciem, bez internetu.</p>
+          <p id="planInfo" class="big-note">Odczytuję sterowniki…</p>
+          <label><input type="checkbox" id="packOnline" checked> Dołącz brakujące sterowniki z Windows Update</label>
+          <label><input type="checkbox" id="packPrinters"> Dołącz też drukarki</label>
+          <button id="btnPack" class="dark big" disabled>Wybierz pendrive i zapisz</button>
+        </div>
+        <div class="panel">
+          <h2>2. Wgraj po formacie</h2>
+          <p>Otwórz folder na pendrive i uruchom plik INSTALUJ.cmd. Ten program nie jest do tego potrzebny.</p>
+          <p>Instalator Windows 11 wymaga sieci, a Wi-Fi nie działa? Naciśnij Shift+F10 (na części laptopów Fn+Shift+F10) i uruchom ten plik z wiersza poleceń.</p>
+          <button id="btnPackInstall">Wgraj paczkę z folderu…</button>
+        </div>
+      </div>
+      <div id="packStatus" role="status" hidden><progress id="packBar" aria-label="Postęp"></progress><span id="packText"></span></div>
+      <div id="packError" class="err" role="alert" hidden></div>
+      <div id="packResult" class="panel" hidden></div>
+    </section>
+
+    <section id="tab-guard" hidden>
+      <div id="guardStatus" role="status" hidden><progress aria-label="Postęp"></progress><span id="guardText"></span></div>
+      <div id="guardError" class="err" role="alert" hidden></div>
+      <div class="panel">
+        <h2>Nie pozwól Windows podmieniać sterowników</h2>
+        <p>Windows Update potrafi zastąpić nowszy sterownik karty graficznej lub Wi-Fi starszą wersją. Tu możesz to zablokować. Aktualizacje zabezpieczeń nadal będą działać.</p>
+        <label class="switch"><input type="checkbox" id="policy" class="lock" disabled> <b>Windows Update nie instaluje sterowników</b></label>
+        <p class="note">Gdy blokada działa, wyszukiwanie sterowników może nic nie znaleźć. Wyłącz ją wtedy na chwilę. Część zbiorczych aktualizacji Windows może mimo blokady podmienić sterownik.</p>
+        <h3>Zablokowane pojedynczo</h3>
+        <div id="hiddenList"><button id="btnHidden" class="lock">Pokaż zablokowane</button></div>
+      </div>
+      <div class="panel">
+        <h2>Kontrola bezpieczeństwa</h2>
+        <p>Sprawdza sterowniki, które mogą zablokować start Windows albo które Windows odrzuca.</p>
+        <button id="btnCheck" class="dark lock">Sprawdź</button>
+        <ul id="checkList" class="checks"></ul>
+      </div>
+    </section>
+
+    <section id="tab-other" hidden>
+      <div class="panel">
+        <h2>Paczka sterowników do innego komputera</h2>
+        <p>Dla serwisantów: komplet sterowników do wybranego modelu Dell, HP lub Lenovo, prosto od producenta. Katalogi obejmują głównie serie biznesowe.</p>
+        <form id="otherForm"><input id="otherQ" type="search" maxlength="100" placeholder="Model lub kod z naklejki, np. Latitude 5420 albo 20XW" aria-label="Model lub kod z naklejki, np. Latitude 5420 albo 20XW"> <button class="dark lock">Szukaj</button></form>
+      </div>
+      <div id="otherStatus" role="status" hidden><progress aria-label="Postęp"></progress><span id="otherText"></span></div>
+      <div id="otherError" class="err" role="alert" hidden></div>
+      <div id="otherList"></div>
+    </section>
+
+    <section id="tab-history" hidden><div id="historyList"></div></section>
+  </main>
+
+  <dialog id="confirm">
+    <h3 id="cTitle"></h3><div id="cBody"></div>
+    <div class="row"><button id="cNo">Anuluj</button><button id="cYes" class="dark"></button></div>
+  </dialog>
+  <dialog id="fb">
+    <h3>Prześlij uwagi</h3>
+    <label>Rodzaj: <select id="fbKind"><option>Błąd</option><option>Uwaga</option><option>Pomysł</option></select></label>
+    <textarea id="fbText" rows="6" placeholder="Opisz, co się stało lub co warto poprawić"></textarea>
+    <label><input type="checkbox" id="fbShot" checked> Dołącz zrzut okna (trafi do schowka, wklej go Ctrl+V)</label>
+    <img id="fbImg" alt="">
+    <label><input type="checkbox" id="fbInfo" checked> Dołącz wersję programu, system i model komputera</label>
+    <div class="row"><button id="fbCancel">Anuluj</button><button id="fbSend" class="dark">Wyślij przez Gmail</button></div>
+  </dialog>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+  <script src="paker-ads.js" data-app="drivers" data-css="paker-ads.css" defer></script>
+</body>
+</html>

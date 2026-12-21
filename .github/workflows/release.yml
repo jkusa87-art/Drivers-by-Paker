@@ -1,0 +1,73 @@
+name: Release
+on:
+  push:
+    branches: [main, dev, 'test-*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/i18n.js --check && node desktop/test/test.js && pwsh desktop/test/ps-mock.ps1
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Skrypty na prawdziwym Windowsie
+        shell: pwsh
+        run: ./tools/ci-windows.ps1
+      - name: Folder aplikacji
+        working-directory: desktop
+        shell: bash
+        run: npm ci && npm test && npm run dist:win
+      - name: Instalator (NSIS)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          $v = node -p "require('./desktop/package.json').version"
+          Push-Location desktop\installer
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /V2 /DVERSION=$v /DSRCDIR=..\dist\win-unpacked drivers.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+          Pop-Location
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item "desktop\installer\Drivers-Setup-$v.exe" out\Drivers-Windows.exe
+          Rename-Item desktop\dist\win-unpacked "Drivers by Paker"
+          Copy-Item LICENSE.txt "desktop\dist\Drivers by Paker\license.txt"
+          Compress-Archive "desktop\dist\Drivers by Paker" out\Drivers-Portable.zip
+          Get-ChildItem out | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLower())  $($_.Name)" } | Set-Content -Encoding ascii SHA256SUMS.txt
+          Move-Item SHA256SUMS.txt out; Get-Content out\SHA256SUMS.txt
+      - name: Instalacja, uruchomienie, aktualizacja, odinstalowanie
+        shell: pwsh
+        run: |
+          $v = node -p "require('./desktop/package.json').version"
+          $k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PakerDrivers'
+          foreach ($i in 1, 2) { $p = Start-Process out\Drivers-Windows.exe /S -PassThru -Wait; if ($p.ExitCode) { throw "instalator: $($p.ExitCode)" } }
+          $r = Get-ItemProperty $k; if ($r.DisplayVersion -ne $v) { throw 'zla wersja w rejestrze' }
+          $lnk = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\$($r.PakerShortcut).lnk"
+          if (-not (Test-Path $lnk)) { throw 'brak skrotu' }
+          node tools/ci-app.mjs "$($r.InstallLocation)\Drivers by Paker.exe"
+          if ($LASTEXITCODE) { throw 'program' }
+          Start-Process "$($r.InstallLocation)\Odinstaluj.exe" /S -Wait; Start-Sleep 8
+          if ((Test-Path $k) -or (Test-Path $lnk) -or (Test-Path "$($r.InstallLocation)\Drivers by Paker.exe")) { throw 'odinstalowanie niepelne' }
+          'ok  instalacja, aktualizacja i odinstalowanie'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: "out\nshots" }
+      - name: Wydanie (tylko dla nowej wersji)
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $v = node -p "require('./desktop/package.json').version"
+          gh release view "v$v" *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Host "v$v już jest"; exit 0 }
+          # najpierw wersja robocza z kompletem plików, dopiero potem publikacja
+          gh release create "v$v" out/Drivers-Windows.exe out/Drivers-Portable.zip out/SHA256SUMS.txt --draft --target $env:GITHUB_SHA --title "Drivers by Paker $v" --notes-file RELEASE.md
+          if ($LASTEXITCODE) { throw 'draft' }
+          $n = (gh release view "v$v" --json assets | ConvertFrom-Json).assets.Count; if ($n -ne 3) { throw "plików: $n" }
+          gh release edit "v$v" --draft=false --latest
