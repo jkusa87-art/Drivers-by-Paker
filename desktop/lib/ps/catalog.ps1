@@ -28,7 +28,7 @@ try {
   $sp = @{}; foreach ($s in $x.GetElementsByTagName('SoftPaq')) { if ($s.Id) { $sp[[string]$s.Id] = $s } }
   foreach ($p in $x.GetElementsByTagName('ProductOSDriverPack')) {
     $s = $sp[[string]$p.SoftPaqId]; if (-not $s) { continue }
-    Add 'HP' $p.SystemName $p.SystemId ([string]$p.OSName) ([string]$s.DateReleased) $s.Size (([string]$s.Url) -replace '^(http|ftp):', 'https:') $s.SHA256
+    Add 'HP' $p.SystemName $p.SystemId ([string]$p.OSName) ([datetime]::Parse([string]$s.DateReleased, [Globalization.CultureInfo]::InvariantCulture).ToString('yyyy-MM-dd')) $s.Size (([string]$s.Url) -replace '^(http|ftp):', 'https:') $s.SHA256
   }
 } catch { $failed += 'HP' }
 try {

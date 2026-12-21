@@ -1,9 +1,11 @@
 // Uruchamia zainstalowany program i klika w nim jak użytkownik (Chrome DevTools Protocol).
 import { spawn } from 'node:child_process'; import fs from 'node:fs';
-const p = spawn(process.argv[2], ['--remote-debugging-port=9333'], { stdio: 'ignore' });
+const p = spawn(process.argv[2], ['--remote-debugging-port=9333', '--enable-logging'], { stdio: ['ignore', 'pipe', 'pipe'] });
+let log = ''; p.stdout.on('data', (d) => { log += d; }); p.stderr.on('data', (d) => { log += d; });
+p.on('error', (e) => console.log('Error: start', e.message)); p.on('exit', (c, s) => console.log('Error: koniec procesu', c, s));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let t; for (let i = 0; i < 60 && !t; i++) { await wait(1000); try { t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find((x) => x.type === 'page'); } catch { /* jeszcze nie działa */ } }
-if (!t) throw new Error('program się nie uruchomił');
+if (!t) { let raw = ''; try { raw = await (await fetch('http://127.0.0.1:9333/json')).text(); } catch (e) { raw = String(e.cause || e); } throw new Error('program się nie uruchomił: ' + raw.replace(/\s+/g, ' ') + ' LOG ' + log.replace(/\s+/g, ' ').slice(0, 3000)); }
 const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => { ws.onopen = r; });
 let n = 0; const q = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); if (q.has(d.id)) { q.get(d.id)(d.result); q.delete(d.id); } };
 const cdp = (method, params = {}) => new Promise((r) => { q.set(++n, r); ws.send(JSON.stringify({ id: n, method, params })); });
