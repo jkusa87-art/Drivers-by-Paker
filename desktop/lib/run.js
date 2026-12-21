@@ -8,7 +8,9 @@ const POWERSHELL = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32'
 
 function run(script, input, onEvent = () => {}, { args = [], timeout = 0, exe = POWERSHELL } = {}) {
   return new Promise((resolve, reject) => {
-    const p = spawn(exe, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(PS_DIR, script), ...args], { windowsHide: true });
+    // PSModulePath po PowerShellu 7 psuje moduły Windows PowerShell 5.1; bez zmiennej system ustawi własną
+    const env = { ...process.env }; for (const k of Object.keys(env)) if (k.toLowerCase() === 'psmodulepath') delete env[k];
+    const p = spawn(exe, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(PS_DIR, script), ...args], { windowsHide: true, env });
     let rest = '', errText = '', result, error, timer;
     const line = (s) => {
       let m; try { m = JSON.parse(s); } catch { return; }
