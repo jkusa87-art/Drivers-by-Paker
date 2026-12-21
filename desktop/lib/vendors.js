@@ -1,0 +1,48 @@
+'use strict';
+// Oficjalne strony wsparcia. Bez zgadywania adresów konkretnych modeli: te zmieniają się i dają martwe linki.
+const PC = [
+  [/dell|alienware/i, 'Dell', 'https://www.dell.com/support/home/'],
+  [/lenovo/i, 'Lenovo', 'https://pcsupport.lenovo.com/'],
+  [/hewlett|^hp\b/i, 'HP', 'https://support.hp.com/drivers'],
+  [/asus/i, 'ASUS', 'https://www.asus.com/support/download-center/'],
+  [/acer|gateway|packard bell/i, 'Acer', 'https://www.acer.com/support'],
+  [/micro-star|^msi\b/i, 'MSI', 'https://www.msi.com/support/download'],
+  [/gigabyte|aorus/i, 'Gigabyte', 'https://www.gigabyte.com/Support'],
+  [/asrock/i, 'ASRock', 'https://www.asrock.com/support/index.asp'],
+  [/toshiba|dynabook/i, 'Dynabook', 'https://support.dynabook.com/'],
+  [/fujitsu/i, 'Fujitsu', 'https://support.ts.fujitsu.com/'],
+  [/samsung/i, 'Samsung', 'https://www.samsung.com/support/'],
+  [/huawei/i, 'Huawei', 'https://consumer.huawei.com/en/support/'],
+  [/microsoft/i, 'Microsoft Surface', 'https://support.microsoft.com/surface'],
+  [/razer/i, 'Razer', 'https://mysupport.razer.com/'],
+  [/medion/i, 'Medion', 'https://www.medion.com/service/']
+];
+const CHIP = { '10DE': ['NVIDIA', 'https://www.nvidia.com/Download/index.aspx'], '1002': ['AMD', 'https://www.amd.com/en/support'], '1022': ['AMD', 'https://www.amd.com/en/support'], '8086': ['Intel', 'https://www.intel.com/content/www/us/en/download-center/home.html'], '8087': ['Intel', 'https://www.intel.com/content/www/us/en/download-center/home.html'] };
+const JUNK = /^(system manufacturer|to be filled|default string|o\.?e\.?m|not applicable|system product name|unknown|none)/i;
+const clean = (s) => (s && !JUNK.test(s.trim()) ? s.trim() : '');
+
+// Składany komputer przedstawia się płytą główną, laptop i markowy zestaw nazwą modelu.
+function describe(pc) {
+  const maker = clean(pc.maker), model = clean(pc.model), board = clean(pc.board), boardMaker = clean(pc.boardMaker);
+  const family = clean(pc.family);
+  // Lenovo trzyma ludzką nazwę w „Version”, a w „Model” kod, np. 20XW004APB
+  const nice = /lenovo/i.test(maker) && family && !/^lenovo$/i.test(family) ? `${family} (${model})` : model;
+  const byBoard = !model || !maker || (!pc.laptop && model.toUpperCase() === board.toUpperCase());
+  const who = byBoard ? boardMaker || maker : maker, what = byBoard ? board || model : nice;
+  const v = PC.find(([re]) => re.test(who));
+  const short = v ? v[1] : who.replace(/[, ]+(inc|corp|corporation|co|ltd|technology|computer)\b.*$/i, '');
+  const name = what.toLowerCase().startsWith(short.toLowerCase()) ? what : `${short} ${what}`.trim();
+  return { name: name || 'PC', board: `${boardMaker} ${board}`.trim(), byBoard, vendor: v ? { name: v[1], url: v[2] } : null,
+    search: `https://www.google.com/search?q=${encodeURIComponent(`${name} drivers support`)}` };
+}
+function chipVendor(ids) {
+  for (const id of ids || []) { const m = /VEN_([0-9A-F]{4})|VID_([0-9A-F]{4})/i.exec(id); if (m) { const c = CHIP[(m[1] || m[2]).toUpperCase()]; return c ? { name: c[0], url: c[1] } : null; } }
+  return null;
+}
+// Katalog Microsoft: szukamy po VEN+DEV(+SUBSYS), bez wersji układu
+function catalogUrl(ids) {
+  const id = (ids || []).find((s) => /(VEN|VID)_/i.test(s)) || (ids || [])[0];
+  if (!id) return null;
+  return `https://www.catalog.update.microsoft.com/Search.aspx?q=${encodeURIComponent(id.replace(/&REV_[0-9A-F]+/i, ''))}`;
+}
+module.exports = { describe, chipVendor, catalogUrl, PC, CHIP };

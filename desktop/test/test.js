@@ -1,0 +1,50 @@
+'use strict';
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+const { match } = require('../lib/match'), v = require('../lib/vendors'), pack = require('../lib/pack'), { explain } = require('../lib/run'), demo = require('../lib/demo');
+const dev = (o) => ({ id: 'X', name: 'x', cls: 'Net', ids: ['PCI\\VEN_1&DEV_2&SUBSYS_3', 'PCI\\VEN_1&DEV_2'], code: 0, version: '2.0.0.0', date: '2022-01-01', inf: 'oem1.inf', ...o });
+const upd = (o) => ({ id: 'a', title: 'A - Net - 3.0.0.0', cls: 'Net', hwid: 'pci\\ven_1&dev_2', date: '2023-01-01', size: 1, ...o });
+const one = (d, u) => match([d], [].concat(u)).devices[0];
+
+assert.equal(one(dev(), upd()).best.kind, 'newer');
+assert.equal(one(dev(), upd({ date: '2021-01-01' })).best, null, 'starszego nie proponujemy');
+assert.equal(one(dev({ code: 28, version: '', date: null, inf: '' }), upd({ date: '2015-01-01' })).best.kind, 'missing');
+assert.equal(one(dev({ code: 22 }), []).group, 'ok', 'wyłączone przez użytkownika to nie błąd');
+assert.equal(one(dev({ cls: 'Display', inf: 'display.inf' }), upd({ date: '2005-01-01' })).best.kind, 'missing');
+// dokładniejszy identyfikator (wersja producenta laptopa) przed nowszym ogólnym
+assert.equal(one(dev({ code: 28 }), [upd({ id: 'ogolny', date: '2025-01-01' }), upd({ id: 'oem', hwid: 'PCI\\VEN_1&DEV_2&SUBSYS_3' })]).best.id, 'oem');
+// firmware nigdy nie trafia do instalacji
+for (const f of [{ cls: 'Firmware' }, { hwid: 'UEFI\\RES_{1}' }, { title: 'Dell BIOS 1.2.3' }]) {
+  const r = match([dev({ code: 28 })], [upd(f)]); assert.equal(r.devices[0].best, null);
+  assert.equal(r.devices[0].firmware.length + r.loose.filter((u) => u.kind === 'firmware').length, 1);
+}
+assert.equal(one(dev(), upd({ cls: 'Extension' })).extras.length, 1);
+assert.deepEqual(match(null, null), { devices: [], loose: [] });
+assert.equal(match(dev(), upd()).devices.length, 1, 'PowerShell zwija jednoelementowe listy');
+
+const pc = (o) => ({ maker: '', model: '', family: '', board: '', boardMaker: '', ...o });
+assert.equal(v.describe(pc({ maker: 'LENOVO', model: '20XW004APB', family: 'ThinkPad X1 Carbon Gen 9', laptop: true })).name, 'Lenovo ThinkPad X1 Carbon Gen 9 (20XW004APB)');
+assert.equal(v.describe(pc({ maker: 'HP', model: 'HP EliteBook 840 G8', laptop: true })).name, 'HP EliteBook 840 G8');
+const diy = v.describe(pc({ maker: 'System manufacturer', model: 'System Product Name', boardMaker: 'ASUSTeK COMPUTER INC.', board: 'PRIME B550-PLUS' }));
+assert.equal(diy.name, 'ASUS PRIME B550-PLUS'); assert.ok(diy.byBoard);
+assert.equal(v.describe(pc({ maker: 'Micro-Star International Co., Ltd.', model: 'MS-7C56', boardMaker: 'Micro-Star International Co., Ltd.', board: 'B550-A PRO (MS-7C56)' })).vendor.name, 'MSI');
+assert.equal(v.describe(pc({})).name, 'PC');
+assert.equal(v.chipVendor(['PCI\\VEN_10DE&DEV_1']).name, 'NVIDIA'); assert.equal(v.chipVendor(['ACPI\\X']), null);
+assert.ok(!/REV_/.test(v.catalogUrl(['PCI\\VEN_1&DEV_2&REV_20'])));
+
+const c = pack.choose(demo.drivers, demo.scan.devices).map((d) => d.inf);
+assert.deepEqual(c, ['oem12.inf', 'oem7.inf', 'oem19.inf', 'oem21.inf'], 'bez starej wersji i drukarek, z rozszerzeniami');
+assert.ok(pack.choose(demo.drivers, [dev({ inf: 'oem6.inf' })]).some((d) => d.inf === 'oem6.inf'), 'używana wersja zostaje, nawet starsza');
+assert.equal(pack.safeName('A/B:C*? "x"...'), 'A B C x');
+assert.ok(pack.CMD.includes('\r\n') && !/[^\r]\n/.test(pack.CMD) && !/[^\x00-\x7f]/.test(pack.CMD));
+const t = fs.mkdtempSync(path.join(os.tmpdir(), 'dp-'));
+pack.writeFiles(t, path.join(__dirname, '../lib/ps/pack-install.ps1'), { format: 1, drivers: [] }, 'a\nb', 'INSTALL.cmd');
+assert.equal(pack.readPack(t).format, 1); assert.throws(() => pack.readPack(os.tmpdir())); fs.rmSync(t, { recursive: true });
+assert.match(explain('0x8024402C'), /internet/); assert.match(explain('0x80240022'), /0x80240022/);
+// PowerShell 5.1 bez BOM psuje polskie znaki
+for (const f of fs.readdirSync(path.join(__dirname, '../lib/ps'))) assert.equal(fs.readFileSync(path.join(__dirname, '../lib/ps', f)).subarray(0, 3).toString('hex'), 'efbbbf', f);
+const old = one(dev({ cls: 'Display' }), upd({ date: '2020-01-01' })); assert.equal(old.older.length, 1); assert.equal(old.group, 'ok');
+const { search, okUrl } = require('../lib/catalog'); const f = (q) => search(demo.packs, q).items.map((p) => p.v + p.os.slice(8, 10));
+assert.deepEqual(f('latitude 5420'), ['Dell11', 'Dell10']); assert.deepEqual(f('lat 542'), []); assert.deepEqual(f('20XW004APB'), ['Lenovo11']);
+assert.deepEqual(f('880d'), ['HP11']); assert.deepEqual(f('EliteBook 840 G8').length, 1); assert.deepEqual(f('zły'), [], 'obcy adres odrzucony'); assert.deepEqual(f('  '), []);
+assert.ok(!okUrl('https://downloads.dell.com.zly.pl/x') && !okUrl('http://downloads.dell.com/x') && okUrl('https://downloads.dell.com/x'));
+console.log('OK: logika');
