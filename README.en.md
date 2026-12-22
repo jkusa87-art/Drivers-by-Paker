@@ -1,6 +1,6 @@
 # Drivers by Paker
 
-Finds missing drivers on Windows 10/11 (64-bit) and installs them from Windows Update. [Polski](README.md)
+**Test version – you’re invited to try it out!** Finds missing drivers on Windows 10/11 (64-bit) and installs them from Windows Update. [Polski](README.md)
 
 - **Drivers** – scan, one-click install, restore point, backup and undo
 - **Before reinstalling** – saves drivers to a USB stick with a file that restores them offline
