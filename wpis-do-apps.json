@@ -19,20 +19,20 @@
     "zh": "驱动程序 by Paker"
   },
   "tagline": {
-    "pl": "znajdzie każdy sterownik (wersja próbna)",
-    "en": "finds every driver (trial)",
+    "pl": "znajdzie każdy sterownik (wersja testowa)",
+    "en": "finds every driver (test version)",
     "de": "findet jeden Treiber (Testversion)",
-    "fr": "trouve chaque pilote (essai)",
-    "es": "encuentra cada controlador (prueba)",
-    "it": "trova ogni driver (prova)",
-    "pt": "encontra cada driver (teste)",
-    "nl": "vindt elk stuurprogramma (proefversie)",
-    "cs": "najde každý ovladač (zkušební verze)",
-    "sk": "nájde každý ovládač (skúšobná verzia)",
-    "uk": "знайде кожен драйвер (пробна версія)",
-    "ru": "найдёт каждый драйвер (пробная версия)",
-    "tr": "her sürücüyü bulur (deneme)",
-    "zh": "找到每一个驱动（试用版）"
+    "fr": "trouve chaque pilote (version de test)",
+    "es": "encuentra cada controlador (versión de prueba)",
+    "it": "trova ogni driver (versione di prova)",
+    "pt": "encontra cada driver (versão de teste)",
+    "nl": "vindt elk stuurprogramma (testversie)",
+    "cs": "najde každý ovladač (testovací verze)",
+    "sk": "nájde každý ovládač (testovacia verzia)",
+    "uk": "знайде кожен драйвер (тестова версія)",
+    "ru": "найдёт каждый драйвер (тестовая версия)",
+    "tr": "her sürücüyü bulur (test sürümü)",
+    "zh": "找到每一个驱动（测试版）"
   },
   "description": {
     "pl": "Wersja testowa – zapraszamy do testów! Znajduje brakujące sterowniki i instaluje je jednym kliknięciem. Zapisuje też sterowniki na pendrive przed formatem.",
