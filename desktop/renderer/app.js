@@ -51,7 +51,7 @@
     return `<div class="item"><span>${u ? `<input type="checkbox" class="lock" data-u="${esc(u.id)}" ${off.has(u.id) ? '' : 'checked'} aria-label="${esc(d ? d.name : u.title)}">` : ''}</span>
       <div><div class="n" data-notr>${esc(d ? d.name || d.ids[0] || d.id : u.title)}</div>${reason ? `<div class="bad">${reason}</div>` : ''}
         <div class="s">${extra ? T('Dodatek do sterownika') + ' · ' : ''}<span data-notr>${esc(u ? `Windows Update · ${u.provider} · ${mb(u.size)}` : d.provider || d.ids[0] || '')}</span>${!u && searched && d && d.problem ? ` · ${T('Windows Update nie ma tego sterownika')}` : ''}</div></div>
-      <div class="v" data-notr>${extra ? '' : now}${u ? `<br><b>→ ${esc(u.version || '')} <span>${esc(u.date || '')}</span></b>` : ''}</div>
+      <div class="v" data-notr>${extra || !d ? '' : now}${u ? `<br><b>→ ${esc(u.version || '')} <span>${esc(u.date || '')}</span></b>` : ''}</div>
       <div class="a">${d && !u ? extraBtns(d) : ''}</div></div>`;
   }
   const oldRow = (d, u) => `<div class="item"><span></span><div><div class="n" data-notr>${esc(d.name)}</div><div class="s" data-notr>${esc(u.title)}</div></div><div class="v" data-notr>${esc(d.version)} <span class="s">${esc(d.date)}</span><br><span class="bad">→ ${esc(u.version)} ${esc(u.date)}</span></div><div class="a"><button class="lock" data-hide="${esc(u.id)}">${T('Zablokuj')}</button></div></div>`;
@@ -76,12 +76,14 @@
     const missing = by('missing').map((d) => row(d, d.best)), newer = by('newer').map((d) => row(d, d.best));
     const seen = new Set(), extras = [];
     for (const d of st.devices) for (const u of d.extras) if (!seen.has(u.id)) { seen.add(u.id); extras.push(row(d, u, true)); }
-    for (const u of st.loose) if (u.kind !== 'firmware') extras.push(row(null, u, true));
+    // bez urządzenia nie ma czego zapisać w kopii ani cofnąć, więc mówimy o tym przed instalacją
+    const away = st.loose.filter((u) => u.kind !== 'firmware').map((u) => row(null, u));
     const fw = [...st.devices.flatMap((d) => d.firmware), ...st.loose.filter((u) => u.kind === 'firmware')];
     const fwRows = [...new Map(fw.map((u) => [u.id, u])).values()].map((u) => `<div class="item"><span></span><div><div class="n" data-notr>${esc(u.title)}</div></div><div class="v" data-notr>${esc(u.date || '')}</div><div class="a">${info.vendor ? `<button data-open="vendor">${esc(info.vendor.name)}</button>` : ''}</div></div>`);
     const good = by('ok').filter((d) => d.version).sort((a, b) => (/microsoft/i.test(a.provider) - /microsoft/i.test(b.provider)) || a.name.localeCompare(b.name)).map((d) => row(d, null));
     $('#list').innerHTML = group(T('Brakujące i z błędem'), '', missing)
       + group(T('Nowsze wersje'), T('Jeśli wszystko działa, nie musisz ich instalować.'), newer) + group(T('Windows może wgrać starszą wersję'), T('Zablokuj, jeśli obecny sterownik działa dobrze.'), st.devices.flatMap((d) => d.older.map((u) => oldRow(d, u)))) + group(T('Dodatki'), '', extras)
+      + group(T('Bez podłączonego urządzenia'), T('Podłącz urządzenie i wyszukaj ponownie. Bez niego program nie zrobi kopii i nie cofnie tej instalacji.'), away)
       + group(T('Grafika i chipset'), T('Najnowszą wersję pobierzesz narzędziem producenta układu.'), st.chips.map(chipRow))
       + group(T('BIOS i firmware'), T('Tych program nie instaluje. Zrób to narzędziem producenta.'), fwRows, true)
       + (!missing.length ? `<p class="empty">${T('Żadnemu urządzeniu nie brakuje sterownika.')}</p>` : '')
