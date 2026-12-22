@@ -11,7 +11,7 @@ const demo = require('./lib/demo');
 
 const WIN = process.platform === 'win32';
 const SITE = 'https://pakersoft.com/';
-const MAIL = 'j.kusa87@gmail.com';
+const MAIL = 'pakersoft@gmail.com';
 const data = (...p) => path.join(app.getPath('userData'), ...p);
 let win = null, shot = null, busy = '', scan = null, updates = [], state = null, store = null;
 
