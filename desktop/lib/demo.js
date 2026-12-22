@@ -10,6 +10,7 @@ const scan = {
     dev('Realtek Audio', 'MEDIA', ['INTELAUDIO\\FUNC_01&VEN_10EC&DEV_0236&SUBSYS_10280A20'], { version: '6.0.9175.1', date: '2021-06-01', provider: 'Realtek Semiconductor Corp.', inf: 'oem12.inf' }),
     dev('Intel(R) Ethernet Connection (13) I219-LM', 'Net', ['PCI\\VEN_8086&DEV_15FB&SUBSYS_0A201028'], { version: '12.19.2.45', date: '2023-05-11', provider: 'Intel', inf: 'oem7.inf' }),
     dev('Goodix Fingerprint', 'Biometric', ['USB\\VID_27C6&PID_63BC'], { version: '3.0.115.60', date: '2022-01-10', provider: 'Goodix', inf: 'oem19.inf' }),
+    dev('NVIDIA GeForce MX450', 'Display', ['PCI\\VEN_10DE&DEV_1F97&SUBSYS_0A201028', 'PCI\\VEN_10DE&DEV_1F97'], { version: '32.0.15.6636', date: '2024-12-03', provider: 'NVIDIA', inf: 'oem31.inf' }),
     dev('System Firmware 1.38.0', 'Firmware', ['UEFI\\RES_{AAAA}'], { inf: 'oem3.inf' })
   ]
 };

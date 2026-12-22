@@ -5,6 +5,7 @@ const path = require('path');
 const { run, PS_DIR } = require('./lib/run');
 const { match } = require('./lib/match');
 const vendors = require('./lib/vendors');
+const { chips } = require('./lib/chips');
 const pack = require('./lib/pack');
 const catalog = require('./lib/catalog');
 const demo = require('./lib/demo');
@@ -42,7 +43,7 @@ const job = (kind, fn) => async (_e, ...a) => {
 function view() {
   const m = match(scan.devices, updates);
   for (const d of m.devices) { d.chip = vendors.chipVendor(d.ids); d.catalog = !!d.ids.length; }
-  state = { pc: scan.pc, info: vendors.describe(scan.pc), ...m, demo: !WIN };
+  state = { pc: scan.pc, info: vendors.describe(scan.pc), ...m, chips: chips(m.devices), demo: !WIN };
   return state;
 }
 async function readScan() {
@@ -174,7 +175,8 @@ ipcMain.handle('pack:install', job('write', async () => {
 // ───── Linki: tylko z naszej listy albo złożone tutaj ─────
 ipcMain.handle('open', (_e, { what, device, url: link }) => {
   const d = state && device && state.devices.find((x) => x.id === device);
-  const url = what === 'site' ? SITE : what === 'pack' ? (catalog.okUrl(link) ? link : null) : !state ? null : what === 'vendor' ? state.info.vendor && state.info.vendor.url : what === 'search' ? state.info.search
+  const chip = state && device && state.chips.find((x) => x.id === device);
+  const url = what === 'tool' ? chip && chip.tool.url : what === 'site' ? SITE : what === 'pack' ? (catalog.okUrl(link) ? link : null) : !state ? null : what === 'vendor' ? state.info.vendor && state.info.vendor.url : what === 'search' ? state.info.search
     : what === 'catalog' && d ? vendors.catalogUrl(d.ids) : what === 'chip' && d && d.chip ? d.chip.url : null;
   if (url) shell.openExternal(url);
 });

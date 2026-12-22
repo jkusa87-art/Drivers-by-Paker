@@ -54,4 +54,16 @@ assert.ok(!settle(h, [dev({ version: '1.0.0.0' })]) && !undoable(h[0]), 'przed r
 assert.ok(settle(h, dev({ id: 'x', inf: 'oem5.inf' })) && h[0].newInf === 'oem5.inf' && undoable(h[0]), 'po restarcie cofanie wraca');
 h = [hist({ newInf: 'oem8.inf' }), hist()]; assert.ok(!settle(h, [dev({ inf: 'oem8.inf' })]), 'starszy wpis nie przejmuje sterownika z nowszego');
 h = [hist({ undone: 'ok' })]; assert.ok(!settle(h, [dev({ inf: 'oem5.inf' })]));
+const { chips, nvidiaVersion } = require('../lib/chips');
+assert.equal(nvidiaVersion('32.0.15.6636'), '566.36'); assert.equal(nvidiaVersion('31.0.15.5152'), '551.52'); assert.equal(nvidiaVersion('27.21.14.5671'), '456.71'); assert.equal(nvidiaVersion('32.0.16.123'), '601.23'); assert.equal(nvidiaVersion(''), '');
+const gpu = (ven, o) => dev({ id: ven, cls: 'Display', ids: [`PCI\\VEN_${ven}&DEV_1`, `PCI\\VEN_${ven}&CC_0300`], provider: 'x', ...o }), tools = (l) => chips(match(l, []).devices).map((c) => c.kind + ':' + c.tool.name);
+const host = (ven) => dev({ id: 'H', cls: 'System', ids: [`PCI\\VEN_${ven}&DEV_2&CC_060000`] });
+assert.deepEqual(tools([gpu('10DE', { version: '32.0.15.6636' }), host('1022')]), ['gpu:NVIDIA App', 'chipset:AMD Auto-Detect']);
+assert.deepEqual(tools([gpu('10DE', { version: '30.0.14.7212' })]), ['gpu:NVIDIA'], 'NVIDIA App wymaga 551.52');
+assert.deepEqual(tools([gpu('10DE', { cls: '', version: '', code: 28, provider: '' })]), ['gpu:NVIDIA'], 'karta bez sterownika też jest rozpoznana');
+assert.equal(chips(match([gpu('10DE', { version: '10.0.26100.1', provider: 'Microsoft', inf: 'display.inf' })], []).devices)[0].version, '10.0.26100.1', 'numeru Windows nie udajemy numeru NVIDIA');
+assert.deepEqual(tools([gpu('1002'), host('1022')]), ['gpu:AMD Auto-Detect'], 'jedno narzędzie AMD do grafiki i chipsetu');
+assert.deepEqual(tools([gpu('8086'), gpu('10DE', { version: '32.0.15.6636' }), host('8086')]), ['gpu:Intel Driver & Support Assistant', 'gpu:NVIDIA App']);
+assert.deepEqual(tools([dev({ id: 'V', cls: 'Display', ids: ['ROOT\\VIRTUALDISPLAY'] }), dev()]), [], 'ekran wirtualny i zwykłe urządzenie pomijamy');
+for (const c of chips(match([gpu('10DE'), gpu('1002'), gpu('8086')], []).devices)) assert.match(c.tool.url, /^https:\/\/(www\.)?(nvidia|amd|intel)\.com\//);
 console.log('OK: logika');

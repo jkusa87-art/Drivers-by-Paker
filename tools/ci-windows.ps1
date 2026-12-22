@@ -10,6 +10,7 @@ function Run($s, $in, $extra = @()) {
 function Ok($c, $w) { if (-not $c) { throw "BŁĄD: $w" }; Write-Host "ok  $w" }
 
 $scan = Run 'scan.ps1'; Ok ($scan.devices.Count -gt 10 -and $scan.pc.model) "skan: $($scan.devices.Count) urządzeń"
+Ok ($null -ne $scan.pc.aio) 'rodzaj obudowy'
 $store = @((Run 'store.ps1').drivers); Ok ($store.Count -gt 0) "magazyn: $($store.Count) pakietów"
 $found = Run 'search.ps1'; Ok ($null -ne $found) "Windows Update: $(@($found.updates).Count)"
 
