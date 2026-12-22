@@ -9,7 +9,7 @@ const isGeneric = (d) => /^display$/i.test(d.cls) && /^(basicdisplay|display)\.i
 const isFirmware = (u, d) => /firmware|bios/i.test(u.cls || '') || /^UEFI\\/i.test(u.hwid || '') || /\b(firmware|bios)\b/i.test(u.title || '') || /^firmware$/i.test((d && d.cls) || '');
 const isExtra = (u) => /^(extension|softwarecomponent|software component)s?$/i.test(u.cls || '');
 
-function titleVersion(t) { const m = /(\d+(?:\.\d+){2,3})\s*$/.exec(t || ''); return m ? m[1] : ''; }
+function titleVersion(t) { const m = /(\d+(?:\.\d+){2,3})\)?\s*$/.exec(t || ''); return m ? m[1] : ''; }
 function cmpVersion(a, b) {
   const x = String(a || '').split('.').map(Number), y = String(b || '').split('.').map(Number);
   for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; }

@@ -66,4 +66,11 @@ assert.deepEqual(tools([gpu('1002'), host('1022')]), ['gpu:AMD Auto-Detect'], 'j
 assert.deepEqual(tools([gpu('8086'), gpu('10DE', { version: '32.0.15.6636' }), host('8086')]), ['gpu:Intel Driver & Support Assistant', 'gpu:NVIDIA App']);
 assert.deepEqual(tools([dev({ id: 'V', cls: 'Display', ids: ['ROOT\\VIRTUALDISPLAY'] }), dev()]), [], 'ekran wirtualny i zwykłe urządzenie pomijamy');
 for (const c of chips(match([gpu('10DE'), gpu('1002'), gpu('8086')], []).devices)) assert.match(c.tool.url, /^https:\/\/(www\.)?(nvidia|amd|intel)\.com\//);
+// tytuły z prawdziwego Windows Update: wersja bywa w nawiasie, a data nie jest wersją
+const { titleVersion } = require('../lib/match');
+assert.equal(titleVersion('Apple, Inc. USBDevice Driver Update (552.0.0.0)'), '552.0.0.0');
+assert.equal(titleVersion('HP Image Driver Update (63.8.7466.0)'), '63.8.7466.0');
+assert.equal(titleVersion('Hewlett-Packard - USB - 6/1/2018 12:00:00 AM - 46.2.2631.18152'), '46.2.2631.18152');
+assert.equal(titleVersion('Silicon Laboratories Inc. - Ports - 11.2.0.167'), '11.2.0.167');
+assert.equal(titleVersion('Sterownik bez wersji'), '');
 console.log('OK: logika');
