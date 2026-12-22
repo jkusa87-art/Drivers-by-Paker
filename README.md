@@ -1,6 +1,6 @@
 # Sterowniki by Paker
 
-Znajduje brakujące sterowniki w Windows 10/11 (64-bit) i instaluje je z Windows Update. [English](README.en.md)
+**Wersja testowa – zapraszamy do testów!** Znajduje brakujące sterowniki w Windows 10/11 (64-bit) i instaluje je z Windows Update. [English](README.en.md)
 
 - **Sterowniki** – skan, instalacja jednym przyciskiem, punkt przywracania, kopia i cofanie
 - **Przed formatem** – sterowniki na pendrive i plik, który wgrywa je bez internetu
