@@ -28,6 +28,10 @@ const diy = v.describe(pc({ maker: 'System manufacturer', model: 'System Product
 assert.equal(diy.name, 'ASUS PRIME B550-PLUS'); assert.ok(diy.byBoard);
 assert.equal(v.describe(pc({ maker: 'Micro-Star International Co., Ltd.', model: 'MS-7C56', boardMaker: 'Micro-Star International Co., Ltd.', board: 'B550-A PRO (MS-7C56)' })).vendor.name, 'MSI');
 assert.equal(v.describe(pc({})).name, 'PC');
+assert.match(decodeURIComponent(diy.search), /q=site:asus\.com ASUS PRIME B550-PLUS /, 'płyta główna: szukanie tylko u producenta');
+assert.equal(v.describe(pc({ maker: 'BIOSTAR Group', model: 'B650MP-E PRO', boardMaker: 'BIOSTAR Group', board: 'B650MP-E PRO' })).vendor.name, 'Biostar');
+assert.equal(v.describe(pc({ maker: 'Supermicro', model: 'Super Server', boardMaker: 'Supermicro', board: 'X11SCE-F' })).vendor.name, 'Supermicro');
+assert.doesNotMatch(decodeURIComponent(v.describe(pc({ maker: 'HP', model: 'HP EliteBook 840 G8', laptop: true })).search), /site:/);
 assert.equal(v.chipVendor(['PCI\\VEN_10DE&DEV_1']).name, 'NVIDIA'); assert.equal(v.chipVendor(['ACPI\\X']), null);
 assert.ok(!/REV_/.test(v.catalogUrl(['PCI\\VEN_1&DEV_2&REV_20'])));
 

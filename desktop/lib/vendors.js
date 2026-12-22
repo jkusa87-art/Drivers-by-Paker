@@ -9,6 +9,8 @@ const PC = [
   [/micro-star|^msi\b/i, 'MSI', 'https://www.msi.com/support/download'],
   [/gigabyte|aorus/i, 'Gigabyte', 'https://www.gigabyte.com/Support'],
   [/asrock/i, 'ASRock', 'https://www.asrock.com/support/index.asp'],
+  [/biostar/i, 'Biostar', 'https://www.biostar-europe.com/app/en/support/download.php'],
+  [/super ?micro/i, 'Supermicro', 'https://www.supermicro.com/en/support/resources/downloadcenter/swdownload'],
   [/toshiba|dynabook/i, 'Dynabook', 'https://support.dynabook.com/'],
   [/fujitsu/i, 'Fujitsu', 'https://support.ts.fujitsu.com/'],
   [/samsung/i, 'Samsung', 'https://www.samsung.com/support/'],
@@ -32,8 +34,10 @@ function describe(pc) {
   const v = PC.find(([re]) => re.test(who));
   const short = v ? v[1] : who.replace(/[, ]+(inc|corp|corporation|co|ltd|technology|computer)\b.*$/i, '');
   const name = what.toLowerCase().startsWith(short.toLowerCase()) ? what : `${short} ${what}`.trim();
+  // płyta główna: szukamy na stronie jej producenta, żeby nie trafić na serwisy z przepakowanymi sterownikami
+  const site = byBoard && v ? `site:${new URL(v[2]).hostname.split('.').slice(-2).join('.')} ` : '';
   return { name: name || 'PC', board: `${boardMaker} ${board}`.trim(), byBoard, vendor: v ? { name: v[1], url: v[2] } : null,
-    search: `https://www.google.com/search?q=${encodeURIComponent(`${name} drivers support`)}` };
+    search: `https://www.google.com/search?q=${encodeURIComponent(`${site}${name} drivers support`)}` };
 }
 function chipVendor(ids) {
   for (const id of ids || []) { const m = /VEN_([0-9A-F]{4})|VID_([0-9A-F]{4})/i.exec(id); if (m) { const c = CHIP[(m[1] || m[2]).toUpperCase()]; return c ? { name: c[0], url: c[1] } : null; } }
