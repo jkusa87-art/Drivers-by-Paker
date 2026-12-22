@@ -47,4 +47,11 @@ const { search, okUrl } = require('../lib/catalog'); const f = (q) => search(dem
 assert.deepEqual(f('latitude 5420'), ['Dell11', 'Dell10']); assert.deepEqual(f('lat 542'), []); assert.deepEqual(f('20XW004APB'), ['Lenovo11']);
 assert.deepEqual(f('880d'), ['HP11']); assert.deepEqual(f('EliteBook 840 G8').length, 1); assert.deepEqual(f('zły'), [], 'obcy adres odrzucony'); assert.deepEqual(f('  '), []);
 assert.ok(!okUrl('https://downloads.dell.com.zly.pl/x') && !okUrl('http://downloads.dell.com/x') && okUrl('https://downloads.dell.com/x'));
+const { undoable, settle } = require('../lib/history');
+const hist = (o) => ({ device: 'X', version: '2.0.0.0', oldInf: 'oem1.inf', newInf: 'oem1.inf', ...o });
+let h = [hist()]; assert.ok(!undoable(h[0]));
+assert.ok(!settle(h, [dev({ version: '1.0.0.0' })]) && !undoable(h[0]), 'przed restartem nic się nie zmienia');
+assert.ok(settle(h, dev({ id: 'x', inf: 'oem5.inf' })) && h[0].newInf === 'oem5.inf' && undoable(h[0]), 'po restarcie cofanie wraca');
+h = [hist({ newInf: 'oem8.inf' }), hist()]; assert.ok(!settle(h, [dev({ inf: 'oem8.inf' })]), 'starszy wpis nie przejmuje sterownika z nowszego');
+h = [hist({ undone: 'ok' })]; assert.ok(!settle(h, [dev({ inf: 'oem5.inf' })]));
 console.log('OK: logika');
