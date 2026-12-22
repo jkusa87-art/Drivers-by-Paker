@@ -1,8 +1,8 @@
-## 0.3.5 – wersja testowa
+## 0.3.6 – wersja testowa
 
 **Wersja testowa – zapraszamy do testów!** Instalacja sterowników z Windows Update nie była jeszcze sprawdzona na prawdziwym sprzęcie. Przed instalacją zostaw włączony punkt przywracania. Uwagi: pakersoft@gmail.com
 
-W prawym górnym rogu jest jedna ikona ustawień. Tryb (jak w systemie, jasny, ciemny) i język wybiera się w ustawieniach. Ikona jest na stałe w pasku, w jednym poziomie z nazwą programu.
+Ikona ustawień w prawym górnym rogu jest dobrze widoczna na każdym tle, w jasnym i ciemnym motywie.
 
 - Pliki: instalator `Drivers-Windows.exe`, wersja przenośna `Drivers-Portable.zip`, sumy `SHA256SUMS.txt`.
 
