@@ -190,7 +190,7 @@
     setBusy(true); let msg, r; try { r = await api.undo(at); msg = r.state === 'lost' ? T('Nowy sterownik usunięto, ale poprzedni nie wrócił. Użyj punktu przywracania albo Menedżera urządzeń.') : r.reboot ? T('Uruchom komputer ponownie, aby dokończyć.') : r.state === 'other' ? T('Nowy sterownik usunięto. Windows wybrał inny niż poprzednio, sprawdź, czy urządzenie działa.') : T('Cofnięto'); } catch (err) { msg = say(err); } setBusy(false);
     await loadHistory(msg); if (st) await scan();
     if (r && r.update && r.state !== 'lost' && await ask(T('Zablokować ten sterownik?'), `<p>${T('Windows Update może wgrać go ponownie. Blokadę zdejmiesz w zakładce Ochrona.')}</p>`, T('Zablokuj'))) {
-      setBusy(true); try { const g = await api.guardHide({ id: r.update, on: true }); if (g.state) { st = g.state; render(); } showHidden(g.hidden); msg += ' ' + T('Sterownik zablokowany.'); } catch (err) { msg += ' ' + say(err); } setBusy(false);
+      setBusy(true); try { const g = await api.guardHide({ id: r.update, on: true }); if (g.state) { st = g.state; render(); } showHidden(g.hidden); msg += ' · ' + T('Sterownik zablokowany.'); } catch (err) { msg += ' · ' + say(err); } setBusy(false);
       await loadHistory(msg);
     }
   };
