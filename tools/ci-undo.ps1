@@ -48,14 +48,14 @@ public static class PakerDev {
   [DllImport("setupapi", SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "SetupDiSetDeviceRegistryPropertyW")] static extern bool Prop(IntPtr s, ref D o, int p, byte[] b, int n);
   [DllImport("setupapi", SetLastError = true)] static extern bool SetupDiCallClassInstaller(int f, IntPtr s, ref D o);
   static void C(bool ok) { if (!ok) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error()); }
-  public static void Add() {
+  public static void Add(string name, string hw) {
     Guid g = new Guid("4d36e97d-e325-11ce-bfc1-08002be10318"); IntPtr s = SetupDiCreateDeviceInfoList(ref g, IntPtr.Zero);
-    D o = new D(); o.size = Marshal.SizeOf(typeof(D)); C(Create(s, "PAKERTEST", ref g, null, IntPtr.Zero, 1, ref o));
-    byte[] b = System.Text.Encoding.Unicode.GetBytes("ROOT\\PAKERTEST\0\0"); C(Prop(s, ref o, 1, b, b.Length)); C(SetupDiCallClassInstaller(0x19, s, ref o));
+    D o = new D(); o.size = Marshal.SizeOf(typeof(D)); C(Create(s, name, ref g, null, IntPtr.Zero, 1, ref o));
+    byte[] b = System.Text.Encoding.Unicode.GetBytes(hw + "\0\0"); C(Prop(s, ref o, 1, b, b.Length)); C(SetupDiCallClassInstaller(0x19, s, ref o));
   }
 }
 '@
-[PakerDev]::Add(); $dev = 'ROOT\PAKERTEST\0000'
+[PakerDev]::Add('PAKERTEST', 'ROOT\PAKERTEST'); $dev = 'ROOT\PAKERTEST\0000'
 $v1 = New-Driver 'v1' '1.0.0.0' '01/01/2023'; $v2 = New-Driver 'v2' '2.0.0.0' '01/01/2024'
 Add-Driver $v1; $old = Get-DeviceInf $dev; Ok ($old -match '^oem\d+\.inf$' -and (Get-DeviceProp $dev 'DriverVersion') -eq '1.0.0.0') "stary sterownik działa ($old)"
 $copy = Join-Path $tmp 'copy'; [void](New-Item -ItemType Directory -Force $copy); & $pnputil /export-driver $old $copy | Out-Null
