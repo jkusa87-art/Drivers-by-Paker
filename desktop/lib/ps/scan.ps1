@@ -27,7 +27,7 @@ Emit 'result' ([ordered]@{
     maker = ([string]$cs.Manufacturer).Trim(); model = ([string]$cs.Model).Trim(); family = ([string]$prod.Version).Trim()
     boardMaker = ([string]$bb.Manufacturer).Trim(); board = ([string]$bb.Product).Trim()
     serial = ([string]$bios.SerialNumber).Trim(); bios = ([string]$bios.SMBIOSBIOSVersion).Trim(); biosDate = (Day $bios.ReleaseDate)
-    os = "$($os.Caption) ($($os.BuildNumber))"; laptop = $laptop
+    os = "$($os.Caption) ($($os.BuildNumber))"; laptop = $laptop; aio = [bool]($chassis -contains 13)
   }
   devices = @($devices)
 })

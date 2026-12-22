@@ -58,6 +58,12 @@
   const group = (title, sub, rows, closed) => !rows.length ? '' : closed
     ? `<details class="group"><summary>${title} (${rows.length}) <span class="sub">${sub}</span></summary>${rows.join('')}</details>`
     : `<section class="group"><h3>${title} (${rows.length}) <span class="sub">${sub}</span></h3>${rows.join('')}</section>`;
+  function chipRow(c) {
+    const d = st.devices.find((x) => x.id === c.id) || {}, first = (st.pc.laptop || st.pc.aio) && st.info.vendor, reason = c.kind === 'gpu' ? why(d) : '';
+    return `<div class="item"><span></span><div><div class="n" data-notr>${esc(c.name || T('Chipset {0}', c.vendor))}</div>${reason ? `<div class="bad">${reason}</div>` : ''}${first ? `<div class="s">${T('Najpierw sprawdź sterownik od producenta komputera.')}</div>` : ''}</div>
+      <div class="v" data-notr>${c.version ? `${esc(c.version)} <span class="s">${esc(c.date)}</span>` : ''}</div>
+      <div class="a">${first ? `<button data-open="vendor">${esc(st.info.vendor.name)}</button>` : ''}<button data-open="tool" data-id="${esc(c.id)}">${esc(c.tool.name)}</button></div></div>`;
+  }
   function render() {
     const { pc, info } = st;
     $('#demo').hidden = !st.demo;
@@ -76,6 +82,7 @@
     const good = by('ok').filter((d) => d.version).sort((a, b) => (/microsoft/i.test(a.provider) - /microsoft/i.test(b.provider)) || a.name.localeCompare(b.name)).map((d) => row(d, null));
     $('#list').innerHTML = group(T('Brakujące i z błędem'), '', missing)
       + group(T('Nowsze wersje'), T('Jeśli wszystko działa, nie musisz ich instalować.'), newer) + group(T('Windows może wgrać starszą wersję'), T('Zablokuj, jeśli obecny sterownik działa dobrze.'), st.devices.flatMap((d) => d.older.map((u) => oldRow(d, u)))) + group(T('Dodatki'), '', extras)
+      + group(T('Grafika i chipset'), T('Najnowszą wersję pobierzesz narzędziem producenta układu.'), st.chips.map(chipRow))
       + group(T('BIOS i firmware'), T('Tych program nie instaluje. Zrób to narzędziem producenta.'), fwRows, true)
       + (!missing.length ? `<p class="empty">${T('Żadnemu urządzeniu nie brakuje sterownika.')}</p>` : '')
       + group(T('W porządku'), '', good, true);
