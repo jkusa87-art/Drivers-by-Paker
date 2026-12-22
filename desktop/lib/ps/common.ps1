@@ -34,6 +34,7 @@ function Find-Update($searcher, [string]$id) {
   if ($last) { throw $last }
   $null
 }
-function Get-DeviceInf([string]$instance) {
-  try { [string](Get-PnpDeviceProperty -InstanceId $instance -KeyName 'DEVPKEY_Device_DriverInfPath' -ErrorAction Stop).Data } catch { '' }
+function Get-DeviceProp([string]$instance, [string]$key) {
+  try { [string](Get-PnpDeviceProperty -InstanceId $instance -KeyName "DEVPKEY_Device_$key" -ErrorAction Stop).Data } catch { '' }
 }
+function Get-DeviceInf([string]$instance) { Get-DeviceProp $instance 'DriverInfPath' }

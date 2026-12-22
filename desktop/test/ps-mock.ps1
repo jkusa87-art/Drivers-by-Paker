@@ -8,6 +8,7 @@ $fake = "$tmp/win/System32/pnputil.exe"
 echo "$@" >> "$DP_LOG"
 case "$1" in
  /export-driver) echo x > "$3/a.inf";;
+ /delete-driver) [ -n "$DP_AFTER" ] && printf '%s' "$DP_AFTER" > "$DP_STATE"; [ -n "$DP_GONE" ] && : > "$DP_STATE";;
  /add-driver) case "$2" in *zly*) exit 5;; *obcy*) exit 259;; *restart*) exit 3010;; esac;;
 esac
 exit 0
@@ -20,7 +21,10 @@ $ps = "$tmp/ps"
 $env:SystemRoot = "$tmp/win"; $env:DP_LOG = "$tmp/log"; $env:DP_STATE = "$tmp/state"
 @'
 $global:inf = 'oem1.inf'
-function global:Get-PnpDeviceProperty { [pscustomobject]@{ Data = $global:inf } }
+function global:Get-PnpDeviceProperty { param($InstanceId, $KeyName, $ErrorAction)
+  if ($KeyName -like '*DriverVersion') { return [pscustomobject]@{ Data = $(if ($env:DP_VER) { $env:DP_VER } else { '1.0.0.0' }) } }
+  if (Test-Path $env:DP_STATE) { return [pscustomobject]@{ Data = [IO.File]::ReadAllText($env:DP_STATE) } }
+  [pscustomobject]@{ Data = $global:inf } }
 function global:Get-CimInstance($c) { if ($c -eq 'Win32_ComputerSystem') { [pscustomobject]@{ Model = 'M1'; Manufacturer = 'Dell Inc.' } } elseif ($c -eq 'Win32_PnPEntity') { [pscustomobject]@{ PNPDeviceID = 'A'; Name = 'Karta "ż"'; HardwareID = @('PCI\VEN_1'); CompatibleID = $null; ConfigManagerErrorCode = 28 } } }
 function global:Get-ComputerRestorePoint { }
 function global:Checkpoint-Computer { if ($env:DP_NORESTORE) { throw 'off' }; function global:Get-ComputerRestorePoint { [pscustomobject]@{ SequenceNumber = 5 } } }
@@ -61,7 +65,7 @@ $d = Res (Run 'search.ps1'); Ok (@($d.updates).Count -eq 2 -and $d.updates[0].da
 $r = Run 'install.ps1' @{ restore = $true; backupDir = "$tmp/backup"; items = @(@{ id = $a; device = 'A' }, @{ id = $b; device = '' }, @{ id = "x' or 1=1"; device = '' }) }
 $d = Res $r
 Ok (($r | Where-Object t -eq 'restore').d -eq 'created') 'punkt przywracania'
-Ok ($d.results[0].ok -and $d.results[0].oldInf -eq 'oem1.inf' -and $d.results[0].newInf -eq 'oem9.inf' -and (Test-Path "$($d.results[0].backup)/a.inf") -and $d.reboot) 'instalacja z kopią starego sterownika'
+Ok ($d.results[0].ok -and $d.results[0].oldInf -eq 'oem1.inf' -and $d.results[0].oldVer -eq '1.0.0.0' -and $d.results[0].newInf -eq 'oem9.inf' -and (Test-Path "$($d.results[0].backup)/a.inf") -and $d.reboot) 'instalacja z kopią starego sterownika'
 Ok (-not $d.results[1].ok -and $d.results[1].code -eq '0x80240022') 'błąd jednego sterownika nie przerywa reszty'
 Ok (-not $d.results[2].ok) 'zły identyfikator odrzucony'
 $env:DP_NORESTORE = 1
@@ -69,8 +73,18 @@ $d = Res (Run 'install.ps1' @{ restore = $true; backupDir = "$tmp/backup"; items
 $env:DP_NORESTORE = $null
 
 $env:DP_INF = 'oem9.inf'; Remove-Item $env:DP_LOG
-$r = Run 'undo.ps1' @{ device = 'A'; oldInf = 'oem1.inf'; newInf = 'oem9.inf'; backup = "$tmp/backup" }
+$back = @{ device = 'A'; oldInf = 'oem1.inf'; oldVer = '1.0.0.0'; newInf = 'oem9.inf'; backup = "$tmp/backup" }
+$env:DP_AFTER = 'oem1.inf'; $r = Run 'undo.ps1' $back
 $log = Get-Content $env:DP_LOG; Ok ((Res $r) -and $log[0] -like '/add-driver*' -and $log[1] -eq '/delete-driver oem9.inf /uninstall /force') 'cofanie: najpierw stary wraca, potem nowy znika'
+function Undo($in, $after, $gone, $ver) { Remove-Item $env:DP_STATE -ErrorAction SilentlyContinue; $env:DP_AFTER = $after; $env:DP_GONE = $gone; $env:DP_VER = $ver; Res (Run 'undo.ps1' $in) }
+Ok ((Res $r).state -eq 'ok') 'cofanie: poprzedni sterownik potwierdzony'
+Ok ((Undo $back 'oem12.inf').state -eq 'ok') 'cofanie: poprzedni pod nowym numerem, ta sama wersja'
+Ok ((Undo $back 'oem12.inf' '' '7.7').state -eq 'other') 'cofanie: inny sterownik niż poprzedni'
+Ok ((Undo $back '' 1).state -eq 'lost') 'cofanie: brak sterownika to nie sukces'
+[void](New-Item -ItemType Directory -Force "$tmp/restart"); $late = $back.Clone(); $late.backup = "$tmp/restart"
+$d = Undo $late '' 1; Ok ($d.state -eq 'reboot' -and $d.reboot) 'cofanie: restart wymagany przez stary sterownik'
+$new = $back.Clone(); $new.oldInf = ''; $new.oldVer = ''; $new.backup = ''; Ok ((Undo $new '' 1).state -eq 'ok') 'cofanie: urządzenie wcześniej bez sterownika'
+$env:DP_AFTER = $env:DP_GONE = $env:DP_VER = $null; Remove-Item $env:DP_STATE -ErrorAction SilentlyContinue
 $env:DP_INF = 'oem7.inf'; Remove-Item $env:DP_LOG
 $r = Run 'undo.ps1' @{ device = 'A'; oldInf = 'oem1.inf'; newInf = 'oem9.inf'; backup = '' }; Ok ((@($r)[0].t -eq 'error') -and -not (Test-Path $env:DP_LOG)) 'cofanie nie rusza sterownika zmienionego później'
 $env:DP_INF = $null
