@@ -45,7 +45,7 @@ function global:New-Object {
       $l | Add-Member ScriptMethod Item { param($i) $this[$i] } -Force
       [pscustomobject]@{ Updates = $l } } -PassThru }
   $s | Add-Member ScriptMethod CreateUpdateDownloader { [pscustomobject]@{ Updates = $null } | Add-Member ScriptMethod Download { [pscustomobject]@{ ResultCode = 2; HResult = 0 } } -PassThru }
-  $s | Add-Member ScriptMethod CreateUpdateInstaller { [pscustomobject]@{ Updates = $null } | Add-Member ScriptMethod Install { $f = $this.Updates[0].Fail; if (-not $f) { $global:inf = 'oem9.inf' }
+  $s | Add-Member ScriptMethod CreateUpdateInstaller { [pscustomobject]@{ Updates = $null; IsBusy = $false; RebootRequiredBeforeInstallation = [bool]$env:DP_REBOOT } | Add-Member ScriptMethod Install { if ([int]$env:DP_BUSY -gt 0) { $env:DP_BUSY = [int]$env:DP_BUSY - 1; throw (Microsoft.PowerShell.Utility\New-Object Runtime.InteropServices.COMException 'busy', -2145124330) }; $f = $this.Updates[0].Fail; if (-not $f) { $global:inf = 'oem9.inf' }
       [pscustomobject]@{ RebootRequired = -not $f; F = $f } | Add-Member ScriptMethod GetUpdateResult { param($i) [pscustomobject]@{ ResultCode = $(if ($this.F) { 4 } else { 2 }); HResult = $(if ($this.F) { -2145124318 } else { 0 }) } } -PassThru } -PassThru }
   $s
 }
@@ -68,6 +68,11 @@ Ok (($r | Where-Object t -eq 'restore').d -eq 'created') 'punkt przywracania'
 Ok ($d.results[0].ok -and $d.results[0].oldInf -eq 'oem1.inf' -and $d.results[0].oldVer -eq '1.0.0.0' -and $d.results[0].newInf -eq 'oem9.inf' -and (Test-Path "$($d.results[0].backup)/a.inf") -and $d.reboot) 'instalacja z kopią starego sterownika'
 Ok (-not $d.results[1].ok -and $d.results[1].code -eq '0x80240022') 'błąd jednego sterownika nie przerywa reszty'
 Ok (-not $d.results[2].ok) 'zły identyfikator odrzucony'
+$one = @{ restore = $false; backupDir = "$tmp/backup"; items = @(@{ id = $a; device = 'A' }) }
+$env:DP_BUSY = 2; $r = Run 'install.ps1' $one; $d = Res $r; Ok ($d.results[0].ok -and -not $d.results[0].code -and @($r | Where-Object { $_.t -eq 'step' -and $_.d.step -eq 'wait' }).Count -eq 2) 'zajęty Windows Update: czeka i ponawia'
+$env:DP_BUSY = 99; $d = Res (Run 'install.ps1' $one); Ok (-not $d.results[0].ok -and $d.results[0].code -eq '0x80240016') 'zajęty Windows Update: w końcu przestaje czekać'
+$env:DP_BUSY = $null; $env:DP_REBOOT = 1; $d = Res (Run 'install.ps1' $one); Ok (-not $d.results[0].ok -and $d.results[0].code -eq 'reboot' -and $d.reboot) 'zaległy restart: prosi o ponowne uruchomienie'
+$env:DP_REBOOT = $null
 $env:DP_NORESTORE = 1
 $d = Res (Run 'install.ps1' @{ restore = $true; backupDir = "$tmp/backup"; items = @(@{ id = $a; device = 'A' }) }); Ok ($d.stopped -eq 'restore') 'bez punktu przywracania pyta, zamiast instalować'
 $env:DP_NORESTORE = $null

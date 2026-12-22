@@ -52,7 +52,12 @@ jobs:
           if (-not (Test-Path $lnk)) { throw 'brak skrotu' }
           node tools/ci-app.mjs "$($r.InstallLocation)\Drivers by Paker.exe"
           if ($LASTEXITCODE) { throw 'program' }
+          $ws = New-Object -ComObject WScript.Shell; $desk = [Environment]::GetFolderPath('DesktopDirectory'); $pub = [Environment]::GetFolderPath('CommonDesktopDirectory')
+          foreach ($p in "$desk\Sterowniki by Paker.lnk", "$pub\Sterowniki test.lnk") { $s = $ws.CreateShortcut($p); $s.TargetPath = "$($r.InstallLocation)\Drivers by Paker.exe"; $s.Save() }
+          $s = $ws.CreateShortcut("$desk\Obcy.lnk"); $s.TargetPath = "$env:windir\System32\notepad.exe"; $s.Save()
           Start-Process "$($r.InstallLocation)\Odinstaluj.exe" /S -Wait; Start-Sleep 8
+          if ((Test-Path "$desk\Sterowniki by Paker.lnk") -or (Test-Path "$pub\Sterowniki test.lnk")) { throw 'skroty zostaly na pulpicie' }
+          if (-not (Test-Path "$desk\Obcy.lnk")) { throw 'usunieto obcy skrot' }
           if ((Test-Path $k) -or (Test-Path $lnk) -or (Test-Path "$($r.InstallLocation)\Drivers by Paker.exe")) { throw 'odinstalowanie niepelne' }
           'ok  instalacja, aktualizacja i odinstalowanie'
       - uses: actions/upload-artifact@v4

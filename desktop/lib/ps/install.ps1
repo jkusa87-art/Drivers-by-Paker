@@ -24,7 +24,7 @@ if ($req.restore) {
 }
 
 try { $wu = New-WuSearcher } catch { Emit 'error' (Get-ErrorCode $_); exit 1 }
-$results = @(); $reboot = $false
+$results = @(); $reboot = $false; $BUSY = '0x80240016'
 for ($i = 0; $i -lt $items.Count; $i++) {
   $it = $items[$i]
   $res = [ordered]@{ id = $it.id; device = $it.device; ok = $false; code = ''; oldInf = ''; oldVer = ''; newInf = ''; backup = ''; reboot = $false }
@@ -52,11 +52,22 @@ for ($i = 0; $i -lt $items.Count; $i++) {
     }
     Emit 'step' ([ordered]@{ step = 'install'; index = $i; id = $it.id })
     $ins = $wu.session.CreateUpdateInstaller(); $ins.Updates = $col
-    $ir = $ins.Install()
-    $one = $ir.GetUpdateResult(0)
-    $res.ok = $one.ResultCode -eq 2
-    if (-not $res.ok) { $res.code = '0x{0:X8}' -f $one.HResult }
-    $res.reboot = [bool]$ir.RebootRequired
+    # 0x80240016: Windows instaluje coś innego albo czeka na restart. Czekamy do 10 minut i próbujemy znowu.
+    for ($n = 0; ; $n++) {
+      if ($ins.RebootRequiredBeforeInstallation) { $res.reboot = $true; $res.code = 'reboot'; break }
+      $res.code = ''
+      if ($ins.IsBusy) { $res.code = $BUSY }
+      else {
+        try {
+          $ir = $ins.Install(); $one = $ir.GetUpdateResult(0)
+          $res.ok = $one.ResultCode -eq 2; $res.reboot = [bool]$ir.RebootRequired
+          if (-not $res.ok) { $res.code = '0x{0:X8}' -f $one.HResult }
+        } catch { $res.code = Get-ErrorCode $_ }
+      }
+      if ($res.code -ne $BUSY -or $n -ge 40) { break }
+      Emit 'step' ([ordered]@{ step = 'wait'; index = $i; id = $it.id })
+      Start-Sleep 15
+    }
     if ($res.reboot) { $reboot = $true }
     if ($it.device) { $res.newInf = Get-DeviceInf $it.device }
   } catch { if (-not $res.code) { $res.code = Get-ErrorCode $_ } }

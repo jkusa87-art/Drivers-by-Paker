@@ -39,6 +39,7 @@ function explain(e) {
   if (OFFLINE.includes(code)) return 'Brak połączenia z Windows Update. Sprawdź internet albo użyj paczki „Przed formatem”.';
   if (code === '0x8024002E' || code === '0x80070422') return 'Windows Update jest wyłączony na tym komputerze.';
   if (code === '0x80240016') return 'Windows Update instaluje teraz coś innego. Spróbuj za chwilę.';
+  if (code === 'reboot') return 'Windows czeka na ponowne uruchomienie. Uruchom komputer ponownie i zainstaluj ten sterownik jeszcze raz.';
   return /^0x/.test(code) ? `Błąd Windows Update: ${code}` : code;
 }
 module.exports = { run, explain, PS_DIR };

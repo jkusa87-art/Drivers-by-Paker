@@ -33,6 +33,7 @@ VIAddVersionKey "CompanyName" "PakerSoft"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
+!include "skroty.nsh"
 
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
@@ -317,6 +318,7 @@ Section "Uninstall"
   Sleep 300
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"
   DeleteRegKey HKLM "Software\Paker\Drivers"
+  !insertmacro PakerUsunSkroty "$INSTDIR\${EXE}" all
   ReadRegStr $0 HKLM "${UNINSTKEY}" "PakerShortcut"
   ${If} $0 != ""
     Delete "$SMPROGRAMS\$0.lnk"

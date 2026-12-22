@@ -20,7 +20,7 @@
   tabs.forEach((b) => { b.onclick = () => show(b.dataset.tab); });
 
   function ask(title, html, yes) {
-    $('#cTitle').textContent = title; $('#cBody').innerHTML = html; $('#cYes').textContent = yes;
+    $('#cTitle').textContent = title; $('#cBody').innerHTML = html; $('#cYes').textContent = yes; $('#cNo').hidden = yes === 'OK';
     const d = $('#confirm'); d.returnValue = ''; d.showModal();
     return new Promise((ok) => { $('#cYes').onclick = () => d.close('yes'); $('#cNo').onclick = () => d.close(''); d.onclose = () => ok(d.returnValue === 'yes'); });
   }
@@ -111,8 +111,9 @@
       if (await ask(T('Nie udało się utworzyć punktu przywracania'), `<p>${T('Ochrona systemu jest pewnie wyłączona. Kopie obecnych sterowników i tak powstaną, więc zmiany da się cofnąć w zakładce Historia. Kontynuować?')}</p>`, T('Kontynuuj'))) await install(true);
       return;
     }
+    const WHY = { reboot: T('Windows czeka na ponowne uruchomienie. Uruchom komputer ponownie i zainstaluj ten sterownik jeszcze raz.'), '0x80240016': T('Windows Update instaluje teraz coś innego. Spróbuj za chwilę.') };
     const good = r.results.filter((x) => x.ok), bad = r.results.filter((x) => !x.ok);
-    const restart = await ask(T('Zainstalowano: {0} z {1}', good.length, r.results.length), `${bad.length ? `<p class="bad">${T('Nie udało się:')}</p><ul data-notr>${bad.map((x) => `<li>${esc(x.name)} (${esc(x.code)})</li>`).join('')}</ul>` : ''}${r.reboot ? `<p>${T('Aby dokończyć, uruchom komputer ponownie. Zapisz najpierw otwarte pliki.')}</p>` : ''}`, r.reboot ? T('Uruchom ponownie') : 'OK');
+    const restart = await ask(T('Zainstalowano: {0} z {1}', good.length, r.results.length), `${bad.length ? `<p class="bad">${T('Nie udało się:')}</p><ul data-notr>${bad.map((x) => `<li>${esc(x.name)}${WHY[x.code] ? `<br><small>${esc(WHY[x.code])}</small>` : ` (${esc(x.code)})`}</li>`).join('')}</ul>` : ''}${r.reboot ? `<p>${T('Aby dokończyć, uruchom komputer ponownie. Zapisz najpierw otwarte pliki.')}</p>` : ''}`, r.reboot ? T('Uruchom ponownie') : 'OK');
     if (r.reboot && restart) { api.restart(); return; }
     if (await scan()) await search();
   }
@@ -206,7 +207,8 @@
 
   api.on(({ type, data }) => {
     if (type === 'blocked') { status(T('Trwa instalacja. Nie zamykaj programu.')); packStatus($('#tab-pack').hidden ? '' : T('Trwa instalacja. Nie zamykaj programu.')); }
-    if (type === 'install' && data.step !== 'restore') status(T(data.step === 'download' ? 'Pobieram {0}/{1}:' : 'Instaluję {0}/{1}:', data.index + 1, data.total) + ' ' + data.name, data.index + (data.step === 'install' ? 0.5 : 0), data.total);
+    if (type === 'install' && data.step === 'wait') status(T('Windows kończy inną instalację. Czekam…') + ' ' + data.name, data.index + 0.5, data.total);
+    else if (type === 'install' && data.step !== 'restore') status(T(data.step === 'download' ? 'Pobieram {0}/{1}:' : 'Instaluję {0}/{1}:', data.index + 1, data.total) + ' ' + data.name, data.index + (data.step === 'install' ? 0.5 : 0), data.total);
     if (type === 'pack') packStatus(`${data.index}/${data.total} ${data.name}`, data.index, data.total);
   });
 
