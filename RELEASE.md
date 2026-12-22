@@ -1,7 +1,8 @@
-## 0.3.3 – wersja testowa
+## 0.3.4 – wersja testowa
 
 **Wersja testowa – zapraszamy do testów!** Instalacja sterowników z Windows Update nie była jeszcze sprawdzona na prawdziwym sprzęcie. Przed instalacją zostaw włączony punkt przywracania. Uwagi: pakersoft@gmail.com
 
+- Linki i dolny pasek prowadzą na pakersoft.com.
 - Błąd 0x80240016: gdy Windows instaluje właśnie coś innego, program czeka do 10 minut i próbuje ponownie. Gdy Windows czeka na restart, mówi o tym wprost i proponuje ponowne uruchomienie.
 - Odinstalowanie usuwa też skróty do programu z pulpitu i menu Start.
 - Okno z wynikiem ma sam przycisk OK, bez zbędnego „Anuluj”.
