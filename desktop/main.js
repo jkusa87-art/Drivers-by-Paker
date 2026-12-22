@@ -8,6 +8,7 @@ const vendors = require('./lib/vendors');
 const pack = require('./lib/pack');
 const catalog = require('./lib/catalog');
 const demo = require('./lib/demo');
+const { undoable, settle } = require('./lib/history');
 
 const WIN = process.platform === 'win32';
 const SITE = 'https://pakersoft.com/';
@@ -44,7 +45,10 @@ function view() {
   state = { pc: scan.pc, info: vendors.describe(scan.pc), ...m, demo: !WIN };
   return state;
 }
-async function readScan() { scan = WIN ? await run('scan.ps1', undefined, undefined, { timeout: 180000 }) : demo.scan; }
+async function readScan() {
+  scan = WIN ? await run('scan.ps1', undefined, undefined, { timeout: 180000 }) : demo.scan;
+  const h = readHistory(); if (settle(h, scan.devices)) try { writeHistory(h); } catch { /* spróbujemy przy następnym skanie */ }
+}
 
 ipcMain.handle('scan', job('read', async () => { await readScan(); updates = []; return view(); }));
 ipcMain.handle('search', job('read', async () => {
@@ -66,7 +70,7 @@ ipcMain.handle('install', job('write', async ({ ids, restore, withoutRestore }) 
   const save = (r) => {
     const i = items.find((x) => x.id === r.id);
     // zapis po każdym sterowniku: cofnięcie ma działać także po nagłym wyłączeniu
-    if (r.ok) writeHistory([{ at: new Date().toISOString(), name: i.name, version: i.version, old: i.old, device: r.device, oldInf: r.oldInf, newInf: r.newInf, backup: r.backup }, ...readHistory()].slice(0, 200));
+    if (r.ok) writeHistory([{ at: new Date().toISOString(), name: i.name, version: i.version, old: i.old, update: r.id, device: r.device, oldInf: r.oldInf, oldVer: r.oldVer, newInf: r.newInf, backup: r.backup }, ...readHistory()].slice(0, 200));
   };
   const out = await run('install.ps1', { restore: !!restore, withoutRestore: !!withoutRestore, backupDir: data('backup'), items: items.map(({ id, device }) => ({ id, device })) }, (t, d) => {
     if (t === 'item') { save(d); return; }
@@ -75,14 +79,13 @@ ipcMain.handle('install', job('write', async ({ ids, restore, withoutRestore }) 
   return { ...out, results: [].concat(out.results || []).map((r) => ({ ...items.find((i) => i.id === r.id), ...r })) };
 }));
 
-const undoable = (h) => !h.undone && /^oem\d+\.inf$/i.test(h.newInf || '') && h.newInf !== h.oldInf;
 ipcMain.handle('history', () => readHistory().map((h) => ({ ...h, canUndo: undoable(h) })));
 ipcMain.handle('undo', job('write', async (at) => {
   const h = readHistory(), item = h.find((x) => x.at === at);
   if (!item || !undoable(item)) throw new Error('Tej zmiany nie da się cofnąć automatycznie.');
-  const r = await run('undo.ps1', { device: item.device, oldInf: item.oldInf, newInf: item.newInf, backup: item.backup });
-  item.undone = true; writeHistory(h);
-  return r;
+  const r = await run('undo.ps1', { device: item.device, oldInf: item.oldInf, oldVer: item.oldVer || item.old || '', newInf: item.newInf, backup: item.backup });
+  item.undone = r.state; writeHistory(h);
+  return { ...r, update: item.update || '' };
 }));
 
 // ───── Ochrona: blokada podmiany i kontrola bezpieczeństwa ─────
