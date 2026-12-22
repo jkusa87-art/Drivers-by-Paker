@@ -30,6 +30,8 @@ Ok (-not (Run 'guard.ps1' @{ op = 'policy'; on = $false }).policy) 'blokada: wy�
 Ok ($null -ne (Run 'guard.ps1' @{ op = 'status'; list = $true })) 'lista ukrytych'
 $c = Run 'check.ps1'; $c | ConvertTo-Json -Compress; Ok ($null -ne $c.integrity -and -not $c.pxBad) 'kontrola bezpieczeństwa'
 
+& (Join-Path $PSScriptRoot 'ci-undo.ps1')
+
 $k = Run 'catalog.ps1' @{ dir = $tmp }; Ok ($k.count -gt 2000 -and @($k.failed).Count -eq 0) "katalogi producentów: $($k.count) paczek"
 node -e "const {search}=require('./desktop/lib/catalog');const l=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));for(const q of ['Latitude 5420','EliteBook 840 G8','20XW']){const r=search(l,q);console.log(q,r.total,JSON.stringify(r.items[0]));if(!r.total)process.exit(1)}const bad=l.filter(p=>!require('./desktop/lib/catalog').okUrl(p.u));console.log('adresy spoza listy',bad.length,bad.slice(0,2));if(bad.length>l.length*0.02)process.exit(1)" "$tmp\catalog.json"
 Ok ($LASTEXITCODE -eq 0) 'wyszukiwanie w katalogach'

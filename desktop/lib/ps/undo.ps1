@@ -1,4 +1,5 @@
-﻿# Cofnięcie jednej instalacji. Wejście: { device, oldInf, newInf, backup }
+﻿# Cofnięcie jednej instalacji. Wejście: { device, oldInf, oldVer, newInf, backup }
+# Wynik state: ok = poprzedni wrócił, reboot = okaże się po restarcie, other = działa inny, lost = urządzenie bez sterownika
 . (Join-Path $PSScriptRoot 'common.ps1')
 $ErrorActionPreference = 'Stop'
 $r = Read-Request
@@ -13,8 +14,20 @@ try {
   & $pnputil /delete-driver $r.newInf /uninstall /force | Out-Null
   $code = $LASTEXITCODE
   if ($code -notin 0, 3010) { Emit 'error' "Windows nie pozwolił usunąć nowego sterownika (kod $code)."; exit 1 }
-  if ($r.backup) { & $pnputil /add-driver (Join-Path $r.backup '*.inf') /subdirs /install | Out-Null }
+  $reboot = $code -eq 3010
+  if ($r.backup) { & $pnputil /add-driver (Join-Path $r.backup '*.inf') /subdirs /install | Out-Null; if ($LASTEXITCODE -eq 3010) { $reboot = $true } }
   & $pnputil /scan-devices | Out-Null
-  Start-Sleep -Seconds 2
-  Emit 'result' ([ordered]@{ inf = (Get-DeviceInf $r.device); reboot = ($code -eq 3010) })
+  # Windows dobiera sterownik w tle, więc na wynik trzeba chwilę poczekać
+  $state = 'lost'; $inf = ''
+  for ($i = 0; $i -lt 15; $i++) {
+    Start-Sleep -Seconds 1
+    $inf = Get-DeviceInf $r.device
+    if (-not $r.oldInf) { if ($inf -ne $r.newInf) { $state = 'ok'; break } }
+    elseif ($inf -and $inf -ne $r.newInf) {
+      if ($inf -eq $r.oldInf -or ($r.oldVer -and (Get-DeviceProp $r.device 'DriverVersion') -eq $r.oldVer)) { $state = 'ok'; break }
+      $state = 'other'
+    }
+  }
+  if ($reboot -and $state -ne 'ok') { $state = 'reboot' }
+  Emit 'result' ([ordered]@{ inf = $inf; state = $state; reboot = $reboot })
 } catch { Emit 'error' (Get-ErrorCode $_); exit 1 }

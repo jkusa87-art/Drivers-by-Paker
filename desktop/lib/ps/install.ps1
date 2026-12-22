@@ -27,7 +27,7 @@ try { $wu = New-WuSearcher } catch { Emit 'error' (Get-ErrorCode $_); exit 1 }
 $results = @(); $reboot = $false
 for ($i = 0; $i -lt $items.Count; $i++) {
   $it = $items[$i]
-  $res = [ordered]@{ id = $it.id; device = $it.device; ok = $false; code = ''; oldInf = ''; newInf = ''; backup = ''; reboot = $false }
+  $res = [ordered]@{ id = $it.id; device = $it.device; ok = $false; code = ''; oldInf = ''; oldVer = ''; newInf = ''; backup = ''; reboot = $false }
   try {
     Emit 'step' ([ordered]@{ step = 'download'; index = $i; id = $it.id })
     $u = Find-Update $wu.searcher $it.id
@@ -41,7 +41,7 @@ for ($i = 0; $i -lt $items.Count; $i++) {
       if ($dr.ResultCode -ne 2) { $res.code = 'download 0x{0:X8}' -f $dr.HResult; throw 'download' }
     }
     if ($it.device) {
-      $res.oldInf = Get-DeviceInf $it.device
+      $res.oldInf = Get-DeviceInf $it.device; $res.oldVer = Get-DeviceProp $it.device 'DriverVersion'
       if ($res.oldInf -match '^oem\d+\.inf$') {
         $dir = Join-Path $req.backupDir ([guid]::NewGuid().ToString('N'))
         [void](New-Item -ItemType Directory -Force $dir)

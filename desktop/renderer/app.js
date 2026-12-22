@@ -182,13 +182,17 @@
   // ───── historia ─────
   async function loadHistory(msg) {
     const h = await api.history();
-    $('#historyList').innerHTML = (msg ? `<div class="hint">${esc(msg)}</div>` : '') + (h.length ? `<section class="group">${h.map((x) => `<div class="item"><span></span><div><div class="n" data-notr>${esc(x.name)}</div><div class="s" data-notr>${esc(new Date(x.at).toLocaleString(window.PakerI18n.lang))}</div></div><div class="v" data-notr>${esc(x.old || '–')} → ${esc(x.version)}</div><div class="a">${x.undone ? T('Cofnięto') : x.canUndo ? `<button class="lock" data-undo="${esc(x.at)}">${T('Cofnij')}</button>` : ''}</div></div>`).join('')}</section>` : `<p class="empty">${T('Tu pojawią się sterowniki zainstalowane tym programem. Większość można cofnąć.')}</p>`);
+    $('#historyList').innerHTML = (msg ? `<div class="hint">${esc(msg)}</div>` : '') + (h.length ? `<section class="group">${h.map((x) => `<div class="item"><span></span><div><div class="n" data-notr>${esc(x.name)}</div><div class="s" data-notr>${esc(new Date(x.at).toLocaleString(window.PakerI18n.lang))}</div></div><div class="v" data-notr>${esc(x.old || '–')} → ${esc(x.version)}</div><div class="a">${x.undone === 'lost' ? `<span class="bad">${T('Poprzedni nie wrócił')}</span>` : x.undone ? T('Cofnięto') : x.canUndo ? `<button class="lock" data-undo="${esc(x.at)}">${T('Cofnij')}</button>` : ''}</div></div>`).join('')}</section>` : `<p class="empty">${T('Tu pojawią się sterowniki zainstalowane tym programem. Większość można cofnąć.')}</p>`);
   }
   $('#historyList').onclick = async (e) => {
     const at = e.target.dataset && e.target.dataset.undo; if (!at || busy) return;
     if (!await ask(T('Cofnąć ten sterownik?'), `<p>${T('Program usunie nowy sterownik i przywróci poprzedni.')}</p>`, T('Cofnij'))) return;
-    setBusy(true); let msg; try { const r = await api.undo(at); msg = r.reboot ? T('Uruchom komputer ponownie, aby dokończyć.') : T('Cofnięto'); } catch (err) { msg = say(err); } setBusy(false);
-    await loadHistory(msg); if (st) scan();
+    setBusy(true); let msg, r; try { r = await api.undo(at); msg = r.state === 'lost' ? T('Nowy sterownik usunięto, ale poprzedni nie wrócił. Użyj punktu przywracania albo Menedżera urządzeń.') : r.reboot ? T('Uruchom komputer ponownie, aby dokończyć.') : r.state === 'other' ? T('Nowy sterownik usunięto. Windows wybrał inny niż poprzednio, sprawdź, czy urządzenie działa.') : T('Cofnięto'); } catch (err) { msg = say(err); } setBusy(false);
+    await loadHistory(msg); if (st) await scan();
+    if (r && r.update && r.state !== 'lost' && await ask(T('Zablokować ten sterownik?'), `<p>${T('Windows Update może wgrać go ponownie. Blokadę zdejmiesz w zakładce Ochrona.')}</p>`, T('Zablokuj'))) {
+      setBusy(true); try { const g = await api.guardHide({ id: r.update, on: true }); if (g.state) { st = g.state; render(); } showHidden(g.hidden); msg += ' · ' + T('Sterownik zablokowany.'); } catch (err) { msg += ' · ' + say(err); } setBusy(false);
+      await loadHistory(msg);
+    }
   };
 
   api.on(({ type, data }) => {
