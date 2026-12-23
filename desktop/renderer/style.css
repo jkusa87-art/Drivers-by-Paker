@@ -88,3 +88,5 @@ nav { overflow-x: auto; } nav button { white-space: nowrap; }
 @media (max-width: 900px) { .schema-list { display: grid; } .pc foreignObject, .pc .lead { display: none; } }
 .flash { animation: flash 2.2s ease-out; } @keyframes flash { 0%, 40% { background: rgba(242,101,34,.28); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .pc *, .flash { animation: none !important; } }
+.logo { display: grid; flex: none; } .logo img { grid-area: 1/1; width: 56px; height: 56px; } .logo .anim { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .logo:hover img:first-child { visibility: hidden; } .logo:hover .anim { visibility: visible; } }

@@ -74,7 +74,7 @@ Program nie jest podpisany cyfrowo. BIOS-u i firmware nie instaluje. [Prywatnoś
 
 - `desktop/` – program (Electron), `desktop/lib/ps/` – skrypty PowerShell, które czytają i zmieniają system
 - `tools/i18n.txt` – teksty w 14 językach; po zmianie: `node tools/i18n.js`
-- `tools/art.py` – ikona i grafiki instalatora
+- `art/ikona-*.webp` – klatki ikony i animacji
 
 ```
 cd desktop && npm ci && npm start      # poza Windows: tryb demo
