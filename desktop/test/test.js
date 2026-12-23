@@ -24,6 +24,14 @@ assert.equal(match(dev(), upd()).devices.length, 1, 'PowerShell zwija jednoeleme
 const pc = (o) => ({ maker: '', model: '', family: '', board: '', boardMaker: '', ...o });
 assert.equal(v.describe(pc({ maker: 'LENOVO', model: '20XW004APB', family: 'ThinkPad X1 Carbon Gen 9', laptop: true })).name, 'Lenovo ThinkPad X1 Carbon Gen 9 (20XW004APB)');
 assert.equal(v.describe(pc({ maker: 'HP', model: 'HP EliteBook 840 G8', laptop: true })).name, 'HP EliteBook 840 G8');
+const sup = (o, l) => v.support(pc({ laptop: true, ...o }), l);
+assert.equal(sup({ maker: 'Dell Inc.', model: 'Vostro 3480', serial: 'GH4VZ23' }, 'pl').url, 'https://www.dell.com/support/home/pl-pl/product-support/servicetag/GH4VZ23/drivers');
+assert.equal(sup({ maker: 'LENOVO', model: '20T7S0JW00', serial: 'PF2W2GLT' }, 'pl').url, 'https://pcsupport.lenovo.com/pl/pl/products/PF2W2GLT');
+assert.equal(sup({ maker: 'LENOVO', model: '20T7S0JW00', serial: 'PF2W2GLT' }, 'uk').url, 'https://pcsupport.lenovo.com/us/en/products/PF2W2GLT');
+assert.equal(sup({ maker: 'ASUSTeK COMPUTER INC.', model: 'VivoBook_ASUSLaptop X515EA_X515EA', serial: 'M1N0CV123456789' }).url, 'https://www.asus.com/supportonly/x515ea/helpdesk_download/');
+assert.equal(sup({ maker: 'Acer', model: 'Aspire A515-56', serial: 'NXA1GEP0011230ABCD3400' }).url, 'https://www.acer.com/us-en/support/product-support/A515-56/downloads');
+assert.deepEqual(sup({ maker: 'HP', model: 'HP EliteBook 840 G8', serial: '5CG1234ABC' }), { url: 'https://support.hp.com/us-en/drivers/laptops', copy: '5CG1234ABC' });
+for (const serial of ['', 'To be filled by O.E.M.', 'Default string', '0000000', 'System Serial Number']) { const r = sup({ maker: 'Dell Inc.', model: 'X', serial }); assert.equal(r.url, 'https://www.dell.com/support/home/'); assert.equal(r.copy, ''); }
 const diy = v.describe(pc({ maker: 'System manufacturer', model: 'System Product Name', boardMaker: 'ASUSTeK COMPUTER INC.', board: 'PRIME B550-PLUS' }));
 assert.equal(diy.name, 'ASUS PRIME B550-PLUS'); assert.ok(diy.byBoard);
 assert.equal(v.describe(pc({ maker: 'Micro-Star International Co., Ltd.', model: 'MS-7C56', boardMaker: 'Micro-Star International Co., Ltd.', board: 'B550-A PRO (MS-7C56)' })).vendor.name, 'MSI');

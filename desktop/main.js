@@ -174,7 +174,8 @@ ipcMain.handle('pack:install', job('write', async () => {
 }));
 
 // ───── Linki: tylko z naszej listy albo złożone tutaj ─────
-ipcMain.handle('open', (_e, { what, device, url: link }) => {
+ipcMain.handle('open', (_e, { what, device, url: link, lang }) => {
+  if (what === 'vendor' && state && scan) { const v = vendors.support(scan.pc, lang); if (!v) return null; if (v.copy) clipboard.writeText(v.copy); shell.openExternal(v.url); return { copied: v.copy || '' }; }
   const d = state && device && state.devices.find((x) => x.id === device);
   const chip = state && device && state.chips.find((x) => x.id === device);
   const url = what === 'tool' ? chip && chip.tool.url : what === 'site' ? SITE : what === 'pack' ? (catalog.okUrl(link) ? link : null) : !state ? null : what === 'vendor' ? state.info.vendor && state.info.vendor.url : what === 'search' ? state.info.search

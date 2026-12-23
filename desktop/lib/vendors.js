@@ -1,5 +1,5 @@
 'use strict';
-// Oficjalne strony wsparcia. Bez zgadywania adresów konkretnych modeli: te zmieniają się i dają martwe linki.
+// Oficjalne strony wsparcia. Tam, gdzie producent przyjmuje numer w adresie, otwieramy od razu stronę tego komputera (support).
 const PC = [
   [/dell|alienware/i, 'Dell', 'https://www.dell.com/support/home/'],
   [/lenovo/i, 'Lenovo', 'https://pcsupport.lenovo.com/'],
@@ -39,6 +39,23 @@ function describe(pc) {
   return { name: name || 'PC', board: `${boardMaker} ${board}`.trim(), byBoard, vendor: v ? { name: v[1], url: v[2] } : null,
     search: `https://www.google.com/search?q=${encodeURIComponent(`${site}${name} drivers support`)}` };
 }
+const LOC = { pl: 'pl-pl', de: 'de-de', fr: 'fr-fr', es: 'es-es', it: 'it-it', nl: 'nl-nl', en: 'en-us' };
+const BAD_SN = /^(0+|x+|none|n\/?a|default string|system serial number|to be filled.*|not (applicable|specified).*|o\.?e\.?m\.?|\d{1,4}|123456789)$/i;
+// Strona dokładnie tego komputera. copy: numer trafia do schowka, bo strona każe go wpisać (HP, MSI…).
+function support(pc, lang) {
+  const i = describe(pc); if (!i.vendor) return null;
+  const raw = clean(pc.serial), sn = raw.replace(/\s/g, ''), ok = /^[A-Z0-9-]{5,24}$/i.test(sn) && !BAD_SN.test(raw), e = encodeURIComponent(sn), model = clean(pc.model), loc = LOC[lang] || LOC.en;
+  if (!i.byBoard) {
+    if (i.vendor.name === 'Dell' && /^[A-Z0-9]{5,7}$/i.test(sn) && ok) return { url: `https://www.dell.com/support/home/${loc}/product-support/servicetag/${e}/drivers` };
+    if (i.vendor.name === 'Lenovo' && ok) return { url: `https://pcsupport.lenovo.com/${lang === 'en' || !LOC[lang] ? 'us/en' : loc.split('-').reverse().join('/')}/products/${e}` };
+    const asus = i.vendor.name === 'ASUS' && /(?:^|[ _])([A-Z]{1,3}\d{3,4}[A-Z]{1,4})(?:_[A-Z0-9]+)?$/i.exec(model);
+    if (asus) return { url: `https://www.asus.com/supportonly/${asus[1].toLowerCase()}/helpdesk_download/` };
+    const acer = i.vendor.name === 'Acer' && /\b([A-Z]{1,4}\d{2,4}-\d{2}[A-Z]{0,2})\b/i.exec(model);
+    if (acer) return { url: `https://www.acer.com/us-en/support/product-support/${acer[1].toUpperCase()}/downloads` };
+    if (i.vendor.name === 'HP') return { url: pc.laptop ? 'https://support.hp.com/us-en/drivers/laptops' : 'https://support.hp.com/us-en/drivers/desktops', copy: ok ? sn : '' };
+  }
+  return { url: i.vendor.url, copy: ok && !i.byBoard ? sn : '' };
+}
 function chipVendor(ids) {
   for (const id of ids || []) { const m = /VEN_([0-9A-F]{4})|VID_([0-9A-F]{4})/i.exec(id); if (m) { const c = CHIP[(m[1] || m[2]).toUpperCase()]; return c ? { name: c[0], url: c[1] } : null; } }
   return null;
@@ -49,4 +66,4 @@ function catalogUrl(ids) {
   if (!id) return null;
   return `https://www.catalog.update.microsoft.com/Search.aspx?q=${encodeURIComponent(id.replace(/&REV_[0-9A-F]+/i, ''))}`;
 }
-module.exports = { describe, chipVendor, catalogUrl, PC, CHIP };
+module.exports = { describe, support, chipVendor, catalogUrl, PC, CHIP };

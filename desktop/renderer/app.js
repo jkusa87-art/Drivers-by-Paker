@@ -128,14 +128,16 @@
     if (await scan()) await search();
   }
   $('#btnGo').onclick = () => (searched ? install() : search());
-  $('#btnVendor').onclick = () => api.open({ what: 'vendor' });
+  $('#btnVendor').onclick = () => vendorPage();
+  /* strona dokładnie tego komputera; gdy producent każe wpisać numer, mamy go już w schowku */
+  async function vendorPage() { const r = await api.open({ what: 'vendor', lang: window.PakerI18n.lang }); if (r && r.copied) { status(T('Numer seryjny {0} jest skopiowany. Wklej go na stronie producenta (Ctrl+V).', r.copied)); setTimeout(() => status(''), 12000); } }
   $('#btnSearchModel').onclick = () => api.open({ what: 'search' });
   const copied = (b) => { const t = b.textContent; b.textContent = T('Skopiowano'); setTimeout(() => { b.textContent = t; }, 1200); };
   $('#btnSerial').onclick = (e) => { api.copy(st.pc.serial); copied(e.target); };
   $('#list').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.hide) { hide(b.dataset.hide); return; }
-    if (b.dataset.open) api.open({ what: b.dataset.open, device: b.dataset.id }); else if (b.dataset.copy) { api.copy(b.dataset.copy); copied(b); }
+    if (b.dataset.open === 'vendor') vendorPage(); else if (b.dataset.open) api.open({ what: b.dataset.open, device: b.dataset.id }); else if (b.dataset.copy) { api.copy(b.dataset.copy); copied(b); }
   };
   $('#list').onchange = (e) => {
     const id = e.target.dataset.u; if (!id) return;
