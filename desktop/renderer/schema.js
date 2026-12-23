@@ -58,10 +58,10 @@ window.PakerSchema = (() => {
   /** parts: [{part,state,names,ids}], go(ids, part) – przejście do urządzenia na liście */
   function draw(box, { parts, laptop, T, esc, go }) {
     const NAME = { gpu: T('Grafika i ekran'), sound: T('Dźwięk i głośniki'), wifi: T('Wi-Fi'), bt: T('Bluetooth'), lan: T('Sieć przewodowa (LAN)'), usb: T('Porty USB'), storage: T('Dyski'), chipset: T('Płyta główna i procesor'), camera: T('Kamera'), input: T('Klawiatura i mysz'), finger: T('Czytnik linii papilarnych'), other: T('Inne urządzenia') };
-    const SAY = { ok: T('sterownik jest'), warn: T('jest nowszy sterownik'), bad: T('brak sterownika lub błąd') };
+    const SAY = { ok: T('sterownik jest'), warn: T('jest nowszy sterownik'), bad: T('brak sterownika lub błąd'), note: T('sprawdź urządzenie') };
     const by = Object.fromEntries(parts.map((p) => [p.part, p]));
-    const ICON = { ok: '✓', warn: '↑', bad: '!' }, at = laptop ? AT_LAPTOP : AT_DESKTOP;
-    const order = [...parts].sort((a, b) => ({ bad: 0, warn: 1, ok: 2 }[a.state] - { bad: 0, warn: 1, ok: 2 }[b.state]));
+    const ICON = { ok: '✓', warn: '↑', bad: '!', note: '?' }, at = laptop ? AT_LAPTOP : AT_DESKTOP;
+    const order = [...parts].sort((a, b) => ({ bad: 0, note: 1, warn: 2, ok: 3 }[a.state] - { bad: 0, note: 1, warn: 2, ok: 3 }[b.state]));
     const names = (p) => esc(p.names[0] || '') + (p.names.length > 1 ? ` +${p.names.length - 1}` : '');
     const text = (p) => `<b>${esc(NAME[p.part])}</b><em><i aria-hidden="true">${ICON[p.state]}</i>${esc(SAY[p.state])}</em><small data-notr>${names(p)}</small>`;
     const lead = order.map((p) => { const [, , d, x, y] = at[p.part]; return d ? `<g class="lead st-${p.state}">${P('leadl', d)}${C('leadd', x, y, 5)}</g>` : ''; }).reverse().join('');

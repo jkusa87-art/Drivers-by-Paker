@@ -17,6 +17,11 @@ for (const f of [{ cls: 'Firmware' }, { hwid: 'UEFI\\RES_{1}' }, { title: 'Dell 
   const r = match([dev({ code: 28 })], [upd(f)]); assert.equal(r.devices[0].best, null);
   assert.equal(r.devices[0].firmware.length + r.loose.filter((u) => u.kind === 'firmware').length, 1);
 }
+// kod 24 ze sterownikiem: to nie jest brak sterownika; z kodem 28 albo gotową aktualizacją zostaje „brakujące”
+assert.equal(one(dev({ code: 24 }), []).group, 'issue');
+assert.equal(one(dev({ code: 28 }), []).group, 'missing');
+assert.equal(one(dev({ code: 24, inf: '' }), []).group, 'missing');
+assert.equal(one(dev({ code: 24 }), upd({ date: '2015-01-01' })).group, 'missing');
 assert.equal(one(dev(), upd({ cls: 'Extension' })).extras.length, 1);
 assert.deepEqual(match(null, null), { devices: [], loose: [] });
 assert.equal(match(dev(), upd()).devices.length, 1, 'PowerShell zwija jednoelementowe listy');
@@ -32,6 +37,8 @@ assert.equal(sup({ maker: 'ASUSTeK COMPUTER INC.', model: 'VivoBook_ASUSLaptop X
 assert.equal(sup({ maker: 'Acer', model: 'Aspire A515-56', serial: 'NXA1GEP0011230ABCD3400' }).url, 'https://www.acer.com/us-en/support/product-support/A515-56/downloads');
 assert.deepEqual(sup({ maker: 'HP', model: 'HP EliteBook 840 G8', serial: '5CG1234ABC' }), { url: 'https://support.hp.com/us-en/drivers/laptops', copy: '5CG1234ABC' });
 for (const serial of ['', 'To be filled by O.E.M.', 'Default string', '0000000', 'System Serial Number']) { const r = sup({ maker: 'Dell Inc.', model: 'X', serial }); assert.equal(r.url, 'https://www.dell.com/support/home/'); assert.equal(r.copy, ''); }
+assert.equal(v.forum('Dell Inspiron 5406 2n1', 'Dell', 'usb', 'maker'), 'https://www.google.com/search?q=site%3Adell.com%2Fcommunity%20Dell%20Inspiron%205406%202n1%20USB%20port%20not%20working');
+assert.match(v.forum('Lenovo ThinkPad E14 (20T7)', 'Lenovo', 'constructor', 'reddit'), /reddit\.com\/search\/\?q=Lenovo%20ThinkPad%20E14%20problem$/);
 const diy = v.describe(pc({ maker: 'System manufacturer', model: 'System Product Name', boardMaker: 'ASUSTeK COMPUTER INC.', board: 'PRIME B550-PLUS' }));
 assert.equal(diy.name, 'ASUS PRIME B550-PLUS'); assert.ok(diy.byBoard);
 assert.equal(v.describe(pc({ maker: 'Micro-Star International Co., Ltd.', model: 'MS-7C56', boardMaker: 'Micro-Star International Co., Ltd.', board: 'B550-A PRO (MS-7C56)' })).vendor.name, 'MSI');

@@ -66,7 +66,7 @@ nav { overflow-x: auto; } nav button { white-space: nowrap; }
 .pc .fanbox { fill: #2a3440; stroke: var(--ol); stroke-width: 1.6; } .pc .ring { fill: none; stroke: #75828f; stroke-width: 1.4; } .pc .blade { fill: #8f9caa; stroke: #3a4653; stroke-width: .7; }
 .pc .key { fill: var(--mm); stroke: var(--ol); stroke-width: .6; } .pc .hole { fill: var(--c); }
 .pc .part { --c: #8b97a4; cursor: pointer; outline: none; transition: filter .2s; } .pc .part.none { opacity: .45; cursor: default; filter: grayscale(1); }
-.pc .st-ok, .tagc.st-ok, .item .st-ok { --c: var(--ok); --t: var(--ok-t); } .pc .st-bad, .tagc.st-bad { --c: var(--bad); --t: var(--bad-t); } .pc .st-warn, .tagc.st-warn { --c: var(--warn); --t: var(--warn-t); }
+.pc .st-ok, .tagc.st-ok, .item .st-ok { --c: var(--ok); --t: var(--ok-t); } .pc .st-bad, .tagc.st-bad { --c: var(--bad); --t: var(--bad-t); } .pc .st-note, .tagc.st-note { --c: #d99a00; --t: #8a6100; } .pc .st-warn, .tagc.st-warn { --c: var(--warn); --t: var(--warn-t); }
 .pc .a { fill: var(--c); } .pc .o { fill: none; stroke: var(--c); stroke-width: 2.4; } .pc .l, .pc .rune { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .pc .thin { stroke-width: 1.4; }
 .pc .screen { fill: #26313d; stroke: var(--ol); stroke-width: 1.5; } .pc .shine { fill: #fff; opacity: .05; } .pc .grid { fill: none; stroke: #45525f; stroke-width: 1; } .pc .curve { fill: none; stroke: var(--c); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; } .pc .area { fill: var(--c); opacity: .22; }
 .pc .trace { fill: none; stroke: var(--c); stroke-width: 2; stroke-dasharray: 6 5; } .pc .cable0 { fill: none; stroke: var(--ol); stroke-width: 8; stroke-linecap: round; } .pc .cable { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; } .pc .pulse { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 2 26; opacity: .85; }
@@ -90,3 +90,7 @@ nav { overflow-x: auto; } nav button { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .pc *, .flash { animation: none !important; } }
 .logo { display: grid; flex: none; } .logo img { grid-area: 1/1; width: 56px; height: 56px; } .logo .anim { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) { .logo:hover img:first-child { visibility: hidden; } .logo:hover .anim { visibility: visible; } }
+
+#issues { margin-bottom: 12px; } #issues .group { margin-bottom: 0; border-radius: 12px 12px 0 0; } #issues .bad { color: #8a6100; } :root[data-theme="dark"] #issues .bad { color: #f0bf4c; }
+.issue-acts { background: var(--card); border-radius: 0 0 12px 12px; border-top: 1px solid var(--line, #0001); padding: 12px 18px; display: flex; gap: 8px; flex-wrap: wrap; }
+.topics, .places { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; } .places { padding-bottom: 16px; } .topics button { border-radius: 99px; } .topics button[aria-pressed="true"] { background: #f26522; color: #fff; }

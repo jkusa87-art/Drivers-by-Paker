@@ -35,9 +35,10 @@
   const selected = () => { const m = new Map(); if (st) { for (const d of st.devices) for (const u of [d.best, ...d.extras]) if (u && !off.has(u.id)) m.set(u.id, u); for (const u of st.loose) if (u.kind !== 'firmware' && !off.has(u.id)) m.set(u.id, u); } return [...m.values()]; };
   function buttons() {
     const n = selected().length, b = $('#btnGo');
-    b.disabled = busy || !st || (searched && !n);
-    b.textContent = !searched ? T('Znajdź sterowniki') : n ? T('Zainstaluj wybrane ({0})', n) : T('Nic do instalacji');
-    $('#ctaNote').textContent = !searched ? T('Sterowniki pochodzą z Windows Update i są podpisane.') : n ? T('Do pobrania: {0}', mb(selected().reduce((a, u) => a + u.size, 0))) : '';
+    const odd = st && searched && !n ? st.devices.filter((d) => d.group === 'missing' || d.group === 'issue').length : 0;
+    b.disabled = busy || !st || (searched && !n && !odd);
+    b.textContent = !searched ? T('Znajdź sterowniki') : n ? T('Zainstaluj wybrane ({0})', n) : odd ? T('Pokaż, co sprawdzić ({0})', odd) : T('Nic do instalacji');
+    $('#ctaNote').textContent = !searched ? T('Sterowniki pochodzą z Windows Update i są podpisane.') : n ? T('Do pobrania: {0}', mb(selected().reduce((a, u) => a + u.size, 0))) : odd ? T('Nowych sterowników nie ma.') : '';
     $('#btnPack').disabled = busy || !plan; $('#btnPackInstall').disabled = busy;
   }
   const extraBtns = (d) => (d.chip ? `<button data-open="chip" data-id="${esc(d.id)}">${esc(d.chip.name)}</button>` : '') + (d.catalog ? `<button data-open="catalog" data-id="${esc(d.id)}">${T('Katalog Microsoft')}</button>` : '') + `<button data-copy="${esc(d.ids[0] || d.id)}">${T('Kopiuj ID')}</button>`;
@@ -45,6 +46,7 @@
     if (d.generic) return T('Działa na ogólnym sterowniku Windows, bez akceleracji grafiki');
     if (d.code === 28) return T('Brak sterownika');
     if (d.code === 14) return T('Czeka na ponowne uruchomienie');
+    if (d.group === 'issue') return T({ 10: 'Urządzenie nie może się uruchomić (kod 10). Pomaga ponowne uruchomienie albo sterownik od producenta komputera.', 24: 'Windows nie widzi teraz tego układu (kod 24). Sterownik jest. Zwykle układ jest uśpiony, bo nic nie jest do niego podłączone, na przykład port USB-C lub Thunderbolt.', 43: 'Urządzenie zgłosiło usterkę (kod 43). Odłącz je i podłącz ponownie albo uruchom komputer ponownie.' }[d.code] || 'Sterownik jest, ale urządzenie zgłasza kod {0}.', d.code);
     if (d.problem) return T('Urządzenie zgłasza błąd (kod {0})', d.code);
     return '';
   }
@@ -53,7 +55,7 @@
     const reason = d && !extra ? why(d) : '';
     return `<div class="item"${d && !extra ? ` data-dev="${esc(d.id)}"` : ''}><span>${u ? `<input type="checkbox" class="lock" data-u="${esc(u.id)}" ${off.has(u.id) ? '' : 'checked'} aria-label="${esc(d ? d.name : u.title)}">` : ''}</span>
       <div><div class="n" data-notr>${esc(d ? d.name || d.ids[0] || d.id : u.title)}</div>${reason ? `<div class="bad">${reason}</div>` : ''}
-        <div class="s">${extra ? T('Dodatek do sterownika') + ' · ' : ''}<span data-notr>${esc(u ? `Windows Update · ${u.provider} · ${mb(u.size)}` : d.provider || d.ids[0] || '')}</span>${!u && searched && d && d.problem ? ` · ${T('Windows Update nie ma tego sterownika')}` : ''}</div></div>
+        <div class="s">${extra ? T('Dodatek do sterownika') + ' · ' : ''}<span data-notr>${esc(u ? `Windows Update · ${u.provider} · ${mb(u.size)}` : d.provider || d.ids[0] || '')}</span>${!u && searched && d && d.problem && d.group !== 'issue' ? ` · ${T('Windows Update nie ma tego sterownika')}` : ''}</div></div>
       <div class="v" data-notr>${extra || !d ? '' : now}${u ? `<br><b>→ ${esc(u.version || '')} <span>${esc(u.date || '')}</span></b>` : ''}</div>
       <div class="a">${d && !u ? extraBtns(d) : ''}</div></div>`;
   }
@@ -67,6 +69,12 @@
       <div class="v" data-notr>${c.version ? `${esc(c.version)} <span class="s">${esc(c.date)}</span>` : ''}</div>
       <div class="a">${first ? `<button data-open="vendor">${esc(st.info.vendor.name)}</button>` : ''}<button data-open="tool" data-id="${esc(c.id)}">${esc(c.tool.name)}</button></div></div>`;
   }
+  /* problemy opisywane przez innych właścicieli tego modelu */
+  const TOPIC = [['all', 'Wszystkie'], ['heat', 'Przegrzewanie i wentylator'], ['start', 'Nie włącza się'], ['battery', 'Bateria i ładowanie'], ['screen', 'Ekran'], ['usb', 'Porty USB'], ['wifi', 'Wi-Fi'], ['sound', 'Dźwięk'], ['slow', 'Zacina się'], ['hinge', 'Zawiasy i obudowa']];
+  let topic = 'all';
+  const forum = (info) => `<section class="group" id="forum"><h3>${T('Problemy z tym modelem')} <span class="sub">${T('Zobacz, co piszą inni właściciele. Wybierz temat, a potem miejsce.')}</span></h3>
+    <div class="topics" role="group">${TOPIC.map(([k, n]) => `<button data-topic="${k}" aria-pressed="${k === topic}">${T(n)}</button>`).join('')}</div>
+    <div class="places">${[['elektroda', 'Elektroda'], ['reddit', 'Reddit'], ...(['Dell', 'Lenovo', 'HP', 'Acer', 'ASUS', 'MSI'].includes(info.vendor && info.vendor.name) ? [['maker', T('Forum {0}', info.vendor.name)]] : []), ['youtube', 'YouTube'], ['ifixit', 'iFixit'], ['web', T('Cały internet')]].map(([k, n]) => `<button data-place="${k}">${esc(n)} ↗</button>`).join('')}</div></section>`;
   function render() {
     const { pc, info } = st;
     $('#demo').hidden = !st.demo;
@@ -77,7 +85,7 @@
     $('#btnSerial').hidden = !pc.serial;
     $('#schema').hidden = !st.parts.length; if (st.parts.length) window.PakerSchema.draw($('#schema'), { parts: st.parts, laptop: pc.laptop, T, esc, go: goTo });
     const by = (g) => st.devices.filter((d) => d.group === g);
-    const missing = by('missing').map((d) => row(d, d.best)), newer = by('newer').map((d) => row(d, d.best));
+    const missing = by('missing').map((d) => row(d, d.best)), newer = by('newer').map((d) => row(d, d.best)), issue = by('issue').map((d) => row(d, null));
     const seen = new Set(), extras = [];
     for (const d of st.devices) for (const u of d.extras) if (!seen.has(u.id)) { seen.add(u.id); extras.push(row(d, u, true)); }
     // bez urządzenia nie ma czego zapisać w kopii ani cofnąć, więc mówimy o tym przed instalacją
@@ -86,11 +94,13 @@
     const fwRows = [...new Map(fw.map((u) => [u.id, u])).values()].map((u) => `<div class="item"><span></span><div><div class="n" data-notr>${esc(u.title)}</div></div><div class="v" data-notr>${esc(u.date || '')}</div><div class="a">${info.vendor ? `<button data-open="vendor">${esc(info.vendor.name)}</button>` : ''}</div></div>`);
     const good = by('ok').filter((d) => d.version).sort((a, b) => (/microsoft/i.test(a.provider) - /microsoft/i.test(b.provider)) || a.name.localeCompare(b.name)).map((d) => row(d, null));
     $('#list').innerHTML = group(T('Brakujące i z błędem'), '', missing)
+      + (issue.length ? `<div id="issues">${group(T('Sterownik jest, ale sprawdź urządzenie'), T('Jeśli wszystko działa, możesz to zostawić.'), issue)}<div class="issue-acts"><button class="lock" id="btnAgain">${T('Wykryj ponownie')}</button><button class="lock" id="btnBoot">${T('Uruchom komputer ponownie')}</button>${info.vendor ? `<button data-open="vendor">${T('Strona wsparcia {0}', info.vendor.name)}</button>` : ''}</div></div>` : '')
       + group(T('Nowsze wersje'), T('Jeśli wszystko działa, nie musisz ich instalować.'), newer) + group(T('Windows może wgrać starszą wersję'), T('Zablokuj, jeśli obecny sterownik działa dobrze.'), st.devices.flatMap((d) => d.older.map((u) => oldRow(d, u)))) + group(T('Dodatki'), '', extras)
       + group(T('Bez podłączonego urządzenia'), T('Podłącz urządzenie i wyszukaj ponownie. Bez niego program nie zrobi kopii i nie cofnie tej instalacji.'), away)
       + group(T('Grafika i chipset'), T('Najnowszą wersję pobierzesz narzędziem producenta układu.'), st.chips.map(chipRow))
       + group(T('BIOS i firmware'), T('Tych program nie instaluje. Zrób to narzędziem producenta.'), fwRows, true)
       + (!missing.length ? `<p class="empty">${T('Żadnemu urządzeniu nie brakuje sterownika.')}</p>` : '')
+      + (info.name && info.name !== 'PC' ? forum(info) : '')
       + group(T('W porządku'), '', good, true);
     buttons();
   }
@@ -127,10 +137,16 @@
     if (r.reboot && restart) { api.restart(); return; }
     if (await scan()) await search();
   }
-  $('#btnGo').onclick = () => (searched ? install() : search());
+  $('#btnGo').onclick = () => (!searched ? search() : selected().length ? install() : goTo(st.devices.filter((d) => d.group === 'missing' || d.group === 'issue').map((d) => d.id)));
+  async function again() { const r = await work('Wykrywam sprzęt od nowa…', () => api.rescan()); if (r) { const n = r.devices.filter((d) => d.group === 'issue').length; st = r; preselect(); render(); if (!n) { status(T('Wszystko odpowiada.')); $('#bar').hidden = true; setTimeout(() => { status(''); $('#bar').hidden = false; }, 6000); } } }
+  $('#list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (b && b.dataset.topic) { topic = b.dataset.topic; for (const x of $('#forum').querySelectorAll('[data-topic]')) x.setAttribute('aria-pressed', x === b); } if (b && b.dataset.place) api.open({ what: 'forum', url: { topic, where: b.dataset.place } });
+    if (e.target.id === 'btnAgain') again();
+    if (e.target.id === 'btnBoot' && await ask(T('Uruchomić komputer ponownie?'), `<p>${T('Zapisz najpierw otwarte dokumenty.')}</p>`, T('Uruchom ponownie'))) api.restart();
+  });
   $('#btnVendor').onclick = () => vendorPage();
   /* strona dokładnie tego komputera; gdy producent każe wpisać numer, mamy go już w schowku */
-  async function vendorPage() { const r = await api.open({ what: 'vendor', lang: window.PakerI18n.lang }); if (r && r.copied) { status(T('Numer seryjny {0} jest skopiowany. Wklej go na stronie producenta (Ctrl+V).', r.copied)); setTimeout(() => status(''), 12000); } }
+  async function vendorPage() { const r = await api.open({ what: 'vendor', lang: window.PakerI18n.lang }); if (r && r.copied) { status(T('Numer seryjny {0} jest skopiowany. Wklej go na stronie producenta (Ctrl+V).', r.copied)); $('#bar').hidden = true; setTimeout(() => { status(''); $('#bar').hidden = false; }, 12000); } }
   $('#btnSearchModel').onclick = () => api.open({ what: 'search' });
   const copied = (b) => { const t = b.textContent; b.textContent = T('Skopiowano'); setTimeout(() => { b.textContent = t; }, 1200); };
   $('#btnSerial').onclick = (e) => { api.copy(st.pc.serial); copied(e.target); };

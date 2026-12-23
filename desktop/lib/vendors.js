@@ -66,4 +66,13 @@ function catalogUrl(ids) {
   if (!id) return null;
   return `https://www.catalog.update.microsoft.com/Search.aspx?q=${encodeURIComponent(id.replace(/&REV_[0-9A-F]+/i, ''))}`;
 }
-module.exports = { describe, support, chipVendor, catalogUrl, PC, CHIP };
+/* Co opisują inni właściciele tego modelu: gotowe wyszukiwania na forach. Niczego nie pobieramy ani nie oceniamy sami. */
+const TOPICS = { all: ['problem', 'problem'], heat: ['przegrzewa się głośny wentylator', 'overheating fan noise'], start: ['nie włącza się', 'not turning on'], battery: ['bateria nie ładuje', 'battery not charging'], screen: ['ekran miga', 'screen flickering'], usb: ['port USB nie działa', 'USB port not working'], wifi: ['wifi rozłącza', 'wifi disconnecting'], sound: ['brak dźwięku', 'no sound'], slow: ['wolno działa zawiesza się', 'slow freezing'], hinge: ['zawias pęknięta obudowa', 'hinge broken'] };
+const COMMUNITY = { Dell: 'dell.com/community', Lenovo: 'forums.lenovo.com', HP: 'h30434.www3.hp.com', Acer: 'community.acer.com', ASUS: 'zentalk.asus.com', MSI: 'forum-en.msi.com' };
+function forum(name, maker, topic, where) {
+  const t = Object.hasOwn(TOPICS, topic) ? TOPICS[topic] : TOPICS.all, model = String(name || '').replace(/\s*\([^)]*\)/g, '').trim().slice(0, 80), q = encodeURIComponent; if (!model) return null;
+  const google = (s) => `https://www.google.com/search?q=${q(s)}`;
+  return where === 'reddit' ? `https://www.reddit.com/search/?q=${q(`${model} ${t[1]}`)}` : where === 'elektroda' ? google(`site:elektroda.pl ${model} ${t[0]}`) : where === 'youtube' ? `https://www.youtube.com/results?search_query=${q(`${model} ${t[1]} fix`)}`
+    : where === 'ifixit' ? `https://www.ifixit.com/Search?query=${q(model)}` : where === 'maker' && COMMUNITY[maker] ? google(`site:${COMMUNITY[maker]} ${model} ${t[1]}`) : google(`${model} ${t[1]} forum`);
+}
+module.exports = { describe, support, forum, COMMUNITY, chipVendor, catalogUrl, PC, CHIP };

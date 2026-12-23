@@ -28,19 +28,19 @@ function partOf(d) {
   if (/^(HDAUDIO|INTELAUDIO|SOUNDWIRE)/i.test(first)) return 'sound';
   return 'other';
 }
-/** [{part,state,names,ids}] – bad: brak sterownika lub błąd, warn: jest nowsza wersja, ok: działa. */
+/** [{part,state,names,ids}] – bad: brak sterownika lub błąd, note: sterownik jest, ale urządzenie nie odpowiada, warn: jest nowsza wersja, ok: działa. */
 function parts(devices) {
   const by = new Map();
   for (const d of arr(devices)) {
     const part = partOf(d); if (!part) continue;
     const p = by.get(part) || { part, state: 'ok', names: [], ids: [] }; by.set(part, p);
-    const s = d.group === 'missing' ? 'bad' : d.group === 'newer' ? 'warn' : 'ok', rank = { ok: 0, warn: 1, bad: 2 };
+    const s = d.group === 'missing' ? 'bad' : d.group === 'issue' ? 'note' : d.group === 'newer' ? 'warn' : 'ok', rank = { ok: 0, warn: 1, note: 2, bad: 3 };
     const item = { name: d.name || arr(d.ids)[0] || d.id, id: d.id, s };
     if (rank[s] > rank[p.state]) p.state = s;
     p.names.push(item);
   }
   // najpierw winowajca, potem prawdziwy układ zamiast ogólnych „urządzeń” Microsoftu
-  for (const p of by.values()) { p.names.sort((a, b) => (b.s === 'bad') - (a.s === 'bad') || (b.s === 'warn') - (a.s === 'warn') || /\bmonitor\b/i.test(a.name) - /\bmonitor\b/i.test(b.name)); p.ids = p.names.map((x) => x.id); p.count = p.names.length; p.names = [...new Set(p.names.filter((x) => p.state === 'ok' || x.s === p.state).map((x) => x.name))].slice(0, 4); }
+  for (const p of by.values()) { p.names.sort((a, b) => (b.s === 'bad') - (a.s === 'bad') || (b.s === 'note') - (a.s === 'note') || (b.s === 'warn') - (a.s === 'warn') || /\bmonitor\b/i.test(a.name) - /\bmonitor\b/i.test(b.name)); p.ids = p.names.map((x) => x.id); p.count = p.names.length; p.names = [...new Set(p.names.filter((x) => p.state === 'ok' || x.s === p.state).map((x) => x.name))].slice(0, 4); }
   return ORDER.filter((k) => by.has(k)).map((k) => by.get(k));
 }
 module.exports = { parts, partOf, ORDER };

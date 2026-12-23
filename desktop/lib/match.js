@@ -3,6 +3,8 @@
 const arr = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 const IGNORED = new Set([0, 22, 45]); // działa, wyłączone przez użytkownika, odłączone
 
+// Kody Menedżera urządzeń, przy których winny jest sterownik. Przy pozostałych (np. 10, 24, 43) sterownik jest, a nie odpowiada samo urządzenie.
+const DRIVER_CODES = new Set([1, 3, 18, 28, 31, 32, 37, 39, 40, 48, 52]);
 const isProblem = (d) => !IGNORED.has(d.code || 0);
 // ogólny sterownik ekranu z Windows: działa, ale bez akceleracji
 const isGeneric = (d) => /^display$/i.test(d.cls) && /^(basicdisplay|display)\.inf$/i.test(d.inf);
@@ -40,7 +42,7 @@ function match(rawDevices, rawUpdates) {
     d.firmware = d.updates.filter((u) => u.kind === 'firmware');
     // starsza wersja, którą Windows Update ma w kolejce: to ona potrafi zastąpić sterownik wgrany ręcznie
     d.older = d.updates.filter((u) => u.kind === 'older');
-    d.group = d.problem || d.generic ? 'missing' : d.best ? 'newer' : 'ok';
+    d.group = d.problem && !d.best && d.inf && !DRIVER_CODES.has(d.code) ? 'issue' : d.problem || d.generic ? 'missing' : d.best ? 'newer' : 'ok';
     delete d.updates;
   }
   return { devices, loose };

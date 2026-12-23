@@ -53,6 +53,12 @@ async function readScan() {
 }
 
 ipcMain.handle('scan', job('read', async () => { await readScan(); updates = []; return view(); }));
+// urządzenia, które nie odpowiadają: Windows uruchamia je od nowa i jeszcze raz przegląda sprzęt
+ipcMain.handle('rescan', job('read', async () => {
+  const list = state ? state.devices.filter((d) => d.group === 'issue' && d.code !== 24).map((d) => d.id) : [];
+  if (WIN) await run('rescan.ps1', { devices: list }, undefined, { timeout: 120000 });
+  await readScan(); return view();
+}));
 ipcMain.handle('search', job('read', async () => {
   if (!scan) await readScan();
   updates = WIN ? [].concat((await run('search.ps1', undefined, undefined, { timeout: 600000 })).updates || []) : demo.updates;
@@ -175,6 +181,7 @@ ipcMain.handle('pack:install', job('write', async () => {
 
 // ───── Linki: tylko z naszej listy albo złożone tutaj ─────
 ipcMain.handle('open', (_e, { what, device, url: link, lang }) => {
+  if (what === 'forum') { const f = state && link && vendors.forum(state.info.name, state.info.vendor && state.info.vendor.name, link.topic, link.where); if (f) shell.openExternal(f); return null; }
   if (what === 'vendor' && state && scan) { const v = vendors.support(scan.pc, lang); if (!v) return null; if (v.copy) clipboard.writeText(v.copy); shell.openExternal(v.url); return { copied: v.copy || '' }; }
   const d = state && device && state.devices.find((x) => x.id === device);
   const chip = state && device && state.chips.find((x) => x.id === device);
