@@ -6,8 +6,11 @@
   const say = (e) => T(String((e && e.message) || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''));
   let st = null, searched = false, busy = false, off = new Set();
 
-  const LAPTOP = '<svg viewBox="0 0 108 76" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="18" y="6" width="72" height="48" rx="5"/><path d="M6 62h96l-5 8H11z"/><path d="M42 30l8 8 16-17" stroke="#00bfa5" stroke-width="6" stroke-linecap="round"/></svg>';
-  const DESKTOP = '<svg viewBox="0 0 108 76" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="6" y="8" width="62" height="42" rx="5"/><path d="M37 50v14M22 66h30"/><rect x="78" y="6" width="24" height="62" rx="4"/><path d="M85 16h10M85 24h10"/><path d="M24 28l8 8 16-17" stroke="#00bfa5" stroke-width="6" stroke-linecap="round"/></svg>';
+  const LAPTOP = '<svg viewBox="0 0 108 76" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="18" y="6" width="72" height="48" rx="5"/><path d="M6 62h96l-5 8H11z"/><path d="M42 30l8 8 16-17" stroke="#f26522" stroke-width="6" stroke-linecap="round"/></svg>';
+  const DESKTOP = '<svg viewBox="0 0 108 76" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="6" y="8" width="62" height="42" rx="5"/><path d="M37 50v14M22 66h30"/><rect x="78" y="6" width="24" height="62" rx="4"/><path d="M85 16h10M85 24h10"/><path d="M24 28l8 8 16-17" stroke="#f26522" stroke-width="6" stroke-linecap="round"/></svg>';
+
+  // „by Paker” w nazwie na pomarańczowo, po przetłumaczeniu nagłówka
+  document.addEventListener('DOMContentLoaded', () => setTimeout(() => { const h = $('#appName'), t = h.textContent.replace(/\s*by Paker$/, ''); h.innerHTML = `${esc(t)} <span class="by" data-notr>by Paker</span>`; }, 0));
 
   // ───── zakładki ─────
   const tabs = [...document.querySelectorAll('nav [data-tab]')];

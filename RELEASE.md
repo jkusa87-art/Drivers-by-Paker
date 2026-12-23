@@ -1,5 +1,5 @@
-## Sterowniki by Paker 0.3.7
+## Sterowniki by Paker 0.3.8
 
-**Kolorowy schemat komputera.** Program rysuje laptop albo komputer stacjonarny i zaznacza części: na zielono, gdy sterownik jest, na czerwono, gdy go brakuje, na pomarańczowo, gdy jest nowszy. Kliknij część, aby przejść do jej urządzenia na liście.
+**Nowy wygląd w pomarańczowych barwach Paker.** Nowa ikona, nagłówek i przyciski. Schemat komputera jest większy i dokładniejszy: przy każdej części jest etykieta z nazwą urządzenia i stanem. Pomarańczowa oznacza, że sterownik jest, czerwona, że go brakuje, a niebieska, że jest nowszy. Kliknięcie etykiety przenosi do urządzenia na liście. Osobny rysunek dla laptopa i komputera stacjonarnego.
 
-**A colour diagram of your computer.** The program draws a laptop or a desktop and marks its parts: green when the driver is installed, red when it is missing, orange when there is a newer one. Click a part to jump to its device in the list.
+**New look in Paker orange.** New icon, header and buttons. The computer diagram is larger and more detailed: each part has a label with the device name and its state. Orange means the driver is installed, red means it is missing, blue means a newer one is available. Clicking a label takes you to the device in the list. Laptops and desktops have separate drawings.
