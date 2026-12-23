@@ -48,7 +48,7 @@
   function row(d, u, extra) {
     const now = d && d.version ? `${esc(d.version)}${d.date ? ` <span class="s">${esc(d.date)}</span>` : ''}` : '–';
     const reason = d && !extra ? why(d) : '';
-    return `<div class="item"><span>${u ? `<input type="checkbox" class="lock" data-u="${esc(u.id)}" ${off.has(u.id) ? '' : 'checked'} aria-label="${esc(d ? d.name : u.title)}">` : ''}</span>
+    return `<div class="item"${d && !extra ? ` data-dev="${esc(d.id)}"` : ''}><span>${u ? `<input type="checkbox" class="lock" data-u="${esc(u.id)}" ${off.has(u.id) ? '' : 'checked'} aria-label="${esc(d ? d.name : u.title)}">` : ''}</span>
       <div><div class="n" data-notr>${esc(d ? d.name || d.ids[0] || d.id : u.title)}</div>${reason ? `<div class="bad">${reason}</div>` : ''}
         <div class="s">${extra ? T('Dodatek do sterownika') + ' · ' : ''}<span data-notr>${esc(u ? `Windows Update · ${u.provider} · ${mb(u.size)}` : d.provider || d.ids[0] || '')}</span>${!u && searched && d && d.problem ? ` · ${T('Windows Update nie ma tego sterownika')}` : ''}</div></div>
       <div class="v" data-notr>${extra || !d ? '' : now}${u ? `<br><b>→ ${esc(u.version || '')} <span>${esc(u.date || '')}</span></b>` : ''}</div>
@@ -72,6 +72,7 @@
     $('#pcInfo').textContent = [info.byBoard ? '' : info.board, pc.bios && `BIOS ${pc.bios}${pc.biosDate ? ` (${pc.biosDate})` : ''}`, pc.os].filter(Boolean).join(' · ');
     $('#btnVendor').hidden = !info.vendor; if (info.vendor) $('#btnVendor').textContent = T('Strona wsparcia {0}', info.vendor.name);
     $('#btnSerial').hidden = !pc.serial;
+    $('#schema').hidden = !st.parts.length; if (st.parts.length) window.PakerSchema.draw($('#schema'), { parts: st.parts, laptop: pc.laptop, T, esc, go: goTo });
     const by = (g) => st.devices.filter((d) => d.group === g);
     const missing = by('missing').map((d) => row(d, d.best)), newer = by('newer').map((d) => row(d, d.best));
     const seen = new Set(), extras = [];
@@ -89,6 +90,12 @@
       + (!missing.length ? `<p class="empty">${T('Żadnemu urządzeniu nie brakuje sterownika.')}</p>` : '')
       + group(T('W porządku'), '', good, true);
     buttons();
+  }
+  // Kliknięta część schematu: przewija do jej urządzeń i na chwilę je podświetla.
+  function goTo(ids) {
+    const rows = [...document.querySelectorAll('#list [data-dev]')].filter((x) => ids.includes(x.dataset.dev)); if (!rows.length) return;
+    for (const r of rows) { const d = r.closest('details'); if (d) d.open = true; r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); }
+    rows[0].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   // Domyślnie zaznaczone są tylko brakujące; działających nie ruszamy bez decyzji użytkownika.
   function preselect() { off = new Set(); for (const d of st.devices) { if (d.best && d.best.kind !== 'missing') off.add(d.best.id); if (d.group !== 'missing') d.extras.forEach((u) => off.add(u.id)); } st.loose.forEach((u) => off.add(u.id)); for (const d of st.devices) if (d.best && d.best.kind === 'missing') off.delete(d.best.id); }

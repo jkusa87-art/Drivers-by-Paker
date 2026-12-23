@@ -15,6 +15,7 @@ const shot = async (f) => { fs.mkdirSync('shots', { recursive: true }); fs.write
 const E = (s) => `!document.querySelector('${s}').hidden`;
 await until("!!document.querySelector('#btnGo') && !document.querySelector('#btnGo').disabled", 'skan po uruchomieniu');
 console.log(await js("document.querySelector('#appName').textContent+' | '+document.querySelector('#pcName').textContent+' | '+document.querySelector('#pcInfo').textContent"));
+if (!await js("document.querySelectorAll('.pc .st-ok, .pc .st-bad').length>1 && document.querySelectorAll('.schema-list button').length>1")) throw new Error('schemat komputera'); console.log(await js("[...document.querySelectorAll('.schema-list button')].map(b=>b.className+' '+b.innerText.replace(/\\n/g,' | ')).join('; ')"));
 await js("document.querySelector('#btnGo').click()"); await wait(500); await until("document.querySelector('#status').hidden", 'wyszukiwanie'); if (await js(E('#error'))) throw new Error(await js("document.querySelector('#error').textContent")); await shot('sterowniki');
 await js("document.querySelector('[data-tab=pack]').click()"); await until("/\\d/.test(document.querySelector('#planInfo').textContent)", 'plan paczki'); await shot('przed-formatem');
 await js("document.querySelector('[data-tab=guard]').click()"); await until("document.querySelector('#guardStatus').hidden", 'ochrona'); await js("document.querySelector('#btnCheck').click()"); await until("document.querySelectorAll('#checkList li').length>=4", 'kontrola'); await shot('ochrona');

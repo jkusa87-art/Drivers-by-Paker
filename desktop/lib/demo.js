@@ -4,13 +4,19 @@ const dev = (name, cls, ids, o = {}) => ({ id: `${ids[0]}\\3&11583659`, name, cl
 const scan = {
   pc: { maker: 'Dell Inc.', model: 'Latitude 5420', family: '', boardMaker: 'Dell Inc.', board: '01M3M4', serial: 'ABC1234', bios: '1.38.0', biosDate: '2024-09-12', os: 'Microsoft Windows 11 Pro (26100)', laptop: true },
   devices: [
-    dev('Kontroler sieci', '', ['PCI\\VEN_8086&DEV_A0F0&SUBSYS_00748086&REV_20', 'PCI\\VEN_8086&DEV_A0F0'], { code: 28, version: '', date: null, provider: '', inf: '' }),
+    dev('Kontroler sieci', '', ['PCI\\VEN_8086&DEV_A0F0&SUBSYS_00748086&REV_20', 'PCI\\VEN_8086&DEV_A0F0', 'PCI\\CC_0280'], { code: 28, version: '', date: null, provider: '', inf: '' }),
     dev('Nieznane urządzenie', '', ['ACPI\\VEN_SMO&DEV_8810', 'ACPI\\SMO8810'], { code: 28, version: '', date: null, provider: '', inf: '' }),
     dev('Microsoft Basic Display Adapter', 'Display', ['PCI\\VEN_8086&DEV_9A49&SUBSYS_0A201028&REV_01', 'PCI\\VEN_8086&DEV_9A49'], { inf: 'display.inf' }),
     dev('Realtek Audio', 'MEDIA', ['INTELAUDIO\\FUNC_01&VEN_10EC&DEV_0236&SUBSYS_10280A20'], { version: '6.0.9175.1', date: '2021-06-01', provider: 'Realtek Semiconductor Corp.', inf: 'oem12.inf' }),
     dev('Intel(R) Ethernet Connection (13) I219-LM', 'Net', ['PCI\\VEN_8086&DEV_15FB&SUBSYS_0A201028'], { version: '12.19.2.45', date: '2023-05-11', provider: 'Intel', inf: 'oem7.inf' }),
     dev('Goodix Fingerprint', 'Biometric', ['USB\\VID_27C6&PID_63BC'], { version: '3.0.115.60', date: '2022-01-10', provider: 'Goodix', inf: 'oem19.inf' }),
     dev('NVIDIA GeForce MX450', 'Display', ['PCI\\VEN_10DE&DEV_1F97&SUBSYS_0A201028', 'PCI\\VEN_10DE&DEV_1F97'], { version: '32.0.15.6636', date: '2024-12-03', provider: 'NVIDIA', inf: 'oem31.inf' }),
+    dev('Intel(R) Wireless Bluetooth(R)', 'Bluetooth', ['USB\\VID_8087&PID_0026'], { version: '23.60.0.1', date: '2024-05-01', provider: 'Intel', inf: 'oem22.inf' }),
+    dev('Intel(R) USB 3.1 eXtensible Host Controller', 'USB', ['PCI\\VEN_8086&DEV_A0ED', 'PCI\\CC_0C0330']),
+    dev('NVMe KIOXIA 512GB', 'DiskDrive', ['SCSI\\DiskNVMe____KIOXIA']),
+    dev('Intel(R) LPC Controller', 'System', ['PCI\\VEN_8086&DEV_A082', 'PCI\\CC_0601']),
+    dev('Integrated Webcam', 'Camera', ['USB\\VID_0BDA&PID_5520']),
+    dev('HID-compliant touch pad', 'HIDClass', ['HID\\DELL0A20&Col02']),
     dev('System Firmware 1.38.0', 'Firmware', ['UEFI\\RES_{AAAA}'], { inf: 'oem3.inf' })
   ]
 };

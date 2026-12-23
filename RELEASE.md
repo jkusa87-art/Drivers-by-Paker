@@ -1,13 +1,5 @@
-## 0.3.6 – wersja testowa
+## Sterowniki by Paker 0.3.7
 
-**Wersja testowa – zapraszamy do testów!** Instalacja sterowników z Windows Update nie była jeszcze sprawdzona na prawdziwym sprzęcie. Przed instalacją zostaw włączony punkt przywracania. Uwagi: pakersoft@gmail.com
+**Kolorowy schemat komputera.** Program rysuje laptop albo komputer stacjonarny i zaznacza części: na zielono, gdy sterownik jest, na czerwono, gdy go brakuje, na pomarańczowo, gdy jest nowszy. Kliknij część, aby przejść do jej urządzenia na liście.
 
-Ikona ustawień w prawym górnym rogu jest dobrze widoczna na każdym tle, w jasnym i ciemnym motywie.
-
-- Pliki: instalator `Drivers-Windows.exe`, wersja przenośna `Drivers-Portable.zip`, sumy `SHA256SUMS.txt`.
-
-Program nie jest podpisany cyfrowo, więc Windows może pokazać ostrzeżenie SmartScreen. Instalację z Windows Update i cofanie sprawdzono na maszynie wirtualnej z Windows, z udawanym urządzeniem.
-
----
-
-**English:** **Test version – you’re invited to try it out!** Installing drivers from Windows Update has not been tested on real hardware yet, so keep the restore point option on. Error 0x80240016 is now handled: the program waits while Windows finishes another installation, or asks you to restart. Uninstalling also removes shortcuts from the desktop and Start menu. The program is not code-signed, so SmartScreen may show a warning.
+**A colour diagram of your computer.** The program draws a laptop or a desktop and marks its parts: green when the driver is installed, red when it is missing, orange when there is a newer one. Click a part to jump to its device in the list.

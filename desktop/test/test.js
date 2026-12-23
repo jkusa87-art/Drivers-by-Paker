@@ -77,4 +77,11 @@ assert.equal(titleVersion('HP Image Driver Update (63.8.7466.0)'), '63.8.7466.0'
 assert.equal(titleVersion('Hewlett-Packard - USB - 6/1/2018 12:00:00 AM - 46.2.2631.18152'), '46.2.2631.18152');
 assert.equal(titleVersion('Silicon Laboratories Inc. - Ports - 11.2.0.167'), '11.2.0.167');
 assert.equal(titleVersion('Sterownik bez wersji'), '');
+{ // schemat komputera: urządzenie trafia do właściwej części, także bez klasy (brak sterownika)
+  const { partOf, parts } = require('../lib/parts'), d = (cls, ids, name = '', problem = false) => partOf({ cls, ids, name, problem });
+  const cases = [['gpu', 'Display', ['PCI\\VEN_10DE&CC_0300']], ['gpu', '', ['PCI\\VEN_10DE', 'PCI\\CC_0302'], '', true], ['sound', '', ['PCI\\CC_0403'], '', true], ['sound', '', ['HDAUDIO\\FUNC_01&VEN_10EC'], 'High Definition Audio', true], ['wifi', 'Net', ['PCI\\VEN_8086&CC_0280']], ['wifi', 'Net', ['USB\\VID_0BDA'], 'Realtek 8812 Wireless LAN'], ['lan', 'Net', ['PCI\\VEN_10EC&CC_0200'], 'Realtek PCIe GbE'], ['lan', '', ['PCI\\CC_020000'], '', true], ['', 'Net', ['ROOT\\VMS_MP'], 'Hyper-V'], ['', 'Net', ['BTH\\MS_BTHPAN'], 'Bluetooth PAN'], ['bt', '', ['USB\\VID_8087', 'USB\\Class_E0&SubClass_01'], '', true], ['camera', 'Image', ['USB\\VID_1'], 'USB Camera'], ['', 'Image', ['USB\\VID_1'], 'HP Scan'], ['storage', 'DiskDrive', ['SCSI\\DiskNVMe']], ['chipset', '', ['PCI\\CC_0C0500'], 'Kontroler SMBus', true], ['chipset', 'System', ['PCI\\CC_0601']], ['', 'System', ['ACPI\\PNP0C02']], ['other', '', ['ACPI\\SMO8810'], '', true], ['', 'SoftwareDevice', ['SWD\\X']], ['usb', 'USB', ['PCI\\CC_0C0330']]];
+  for (const [want, ...a] of cases) assert.strictEqual(d(...a), want, JSON.stringify(a));
+  const list = parts([{ cls: 'Display', ids: ['PCI\\A'], name: 'A', id: '1', group: 'ok' }, { cls: 'Display', ids: ['PCI\\B'], name: 'B', id: '2', group: 'missing' }, { cls: 'USB', ids: ['PCI\\C'], name: 'C', id: '3', group: 'newer' }]);
+  assert.deepStrictEqual(list.map((p) => [p.part, p.state, p.ids[0], p.names]), [['gpu', 'bad', '2', ['B']], ['usb', 'warn', '3', ['C']]]);
+}
 console.log('OK: logika');

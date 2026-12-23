@@ -8,7 +8,7 @@ const keys = new Set(rows.map((r) => { const f = r.split('|'); if (f.length !== 
   const ph = (s) => (s.match(/\{\d\}/g) || []).sort().join(); f.forEach((x) => { if (ph(x) !== ph(f[0])) bad.push(`znaczniki: ${f[0]} -> ${x}`); }); return f[0]; }));
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const need = new Set();
-const js = read('renderer/app.js');
+const js = read('renderer/app.js') + read('renderer/schema.js');
 for (const m of js.matchAll(/(?:\bT|[wW]ork)\((?:[\w.]+(?: === 'download')? \? )?'([^']+)'(?: : '([^']+)')?/g)) { need.add(m[1]); if (m[2]) need.add(m[2]); }
 for (const k of ['guard', 'other']) need.delete(k);
 for (const m of js.matchAll(/sideWork\('\w+', '([^']+)'/g)) need.add(m[1]);

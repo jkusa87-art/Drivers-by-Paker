@@ -5,6 +5,7 @@ const path = require('path');
 const { run, PS_DIR } = require('./lib/run');
 const { match } = require('./lib/match');
 const vendors = require('./lib/vendors');
+const { parts } = require('./lib/parts');
 const { chips } = require('./lib/chips');
 const pack = require('./lib/pack');
 const catalog = require('./lib/catalog');
@@ -43,7 +44,7 @@ const job = (kind, fn) => async (_e, ...a) => {
 function view() {
   const m = match(scan.devices, updates);
   for (const d of m.devices) { d.chip = vendors.chipVendor(d.ids); d.catalog = !!d.ids.length; }
-  state = { pc: scan.pc, info: vendors.describe(scan.pc), ...m, chips: chips(m.devices), demo: !WIN };
+  state = { pc: scan.pc, info: vendors.describe(scan.pc), ...m, chips: chips(m.devices), parts: parts(m.devices), demo: !WIN };
   return state;
 }
 async function readScan() {
