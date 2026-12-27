@@ -1,5 +1,5 @@
-## Sterowniki by Paker 0.3.12
+## Sterowniki by Paker 0.3.13
 
-Pasek na dole ma pełny napis „Zobacz na PakerSoft.com” w języku programu, a w wąskim oknie „PakerSoft.com”. Widać go także na telefonie trzymanym bokiem.
+W ustawieniach jest przycisk „Jak to działa”. Otwiera krótką, animowaną instrukcję programu w Twoim języku (potrzebny jest internet).
 
-The bar at the bottom now says “See on PakerSoft.com” in the program’s language, or “PakerSoft.com” in a narrow window. It also stays visible on a phone held sideways.
+Settings now have a “How it works” button. It opens a short animated guide to the program in your language (internet required).
