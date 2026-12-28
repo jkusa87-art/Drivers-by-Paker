@@ -1,5 +1,6 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
+require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const fs = require('fs');
 const path = require('path');
 const { run, PS_DIR } = require('./lib/run');
