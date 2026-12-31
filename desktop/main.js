@@ -1,6 +1,7 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
+const idle = require('./zajete.js'); // przed pierwszym ipcMain.handle
 const fs = require('fs');
 const path = require('path');
 const { run, PS_DIR } = require('./lib/run');
@@ -217,6 +218,10 @@ if (elevate()) app.exit(0);
 else if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(createWindow);
+  app.whenReady().then(() => {
+    createWindow();
+    const work = require('./praca.js')({ app, window: () => win, idle, may: () => !busy }); work.restore(); // aktualizacja otwartego programu
+    require('./wznowienie.js')(app, work.save);
+  });
   app.on('window-all-closed', () => app.quit());
 }

@@ -60,6 +60,11 @@ jobs:
           if (-not (Test-Path "$desk\Obcy.lnk")) { throw 'usunieto obcy skrot' }
           if ((Test-Path $k) -or (Test-Path $lnk) -or (Test-Path "$($r.InstallLocation)\Drivers by Paker.exe")) { throw 'odinstalowanie niepelne' }
           'ok  instalacja, aktualizacja i odinstalowanie'
+      - name: Aktualizacja otwartego programu
+        shell: pwsh
+        run: |
+          node tests/wznowienie.cjs; if ($LASTEXITCODE) { throw 'zapis pracy' }
+          ./tests/wznowienie.ps1 -Setup out\Drivers-Windows.exe -Exe "$env:ProgramFiles\Drivers by Paker\Drivers by Paker.exe"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: windows, path: "out\nshots" }

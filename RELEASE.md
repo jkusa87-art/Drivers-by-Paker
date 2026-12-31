@@ -1,5 +1,5 @@
-## Sterowniki by Paker 0.3.15
+## Sterowniki by Paker 0.3.16
 
-Na komputerze prawy przycisk myszy w polach tekstowych otwiera menu „Wytnij, Kopiuj, Wklej, Zaznacz wszystko”, więc tekst można wkleić myszą.
+Aktualizacja przy otwartym programie: program sam się zamyka i otwiera ponownie. W czasie szukania, instalacji i cofania sterowników odmawia, więc komputer nie zostanie bez sieci albo obrazu.
 
-On computers, right-clicking a text field opens a “Cut, Copy, Paste, Select all” menu, so text can be pasted with the mouse.
+Updating while the program is open: the program closes by itself and opens again. While searching, installing or rolling back drivers it refuses, so the computer is not left without network or display.
