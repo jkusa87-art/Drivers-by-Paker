@@ -1,5 +1,5 @@
-## Sterowniki by Paker 0.3.16
+## Sterowniki by Paker 0.3.17
 
-Aktualizacja przy otwartym programie: program sam się zamyka i otwiera ponownie. W czasie szukania, instalacji i cofania sterowników odmawia, więc komputer nie zostanie bez sieci albo obrazu.
+Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher: wspólne tło, karty i pomarańczowe wyróżnienie, w jasnym i ciemnym wyglądzie. Napisy są czytelniejsze.
 
-Updating while the program is open: the program closes by itself and opens again. While searching, installing or rolling back drivers it refuses, so the computer is not left without network or display.
+The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher: a shared background, cards and orange accent, in both the light and dark look. Text is easier to read.
